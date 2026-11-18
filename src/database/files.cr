@@ -1,8 +1,7 @@
 module Database::Files
   extend self
   Log = ::Log.for(self)
-  nodeProperties
-  Utils::DB.database_create
+  include Utils::DB
 
   def create_table : Nil
     request = <<-SQL

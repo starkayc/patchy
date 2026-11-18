@@ -1,4 +1,5 @@
 require "http"
+require "option_parser"
 require "kemal"
 require "yaml"
 require "db"
@@ -43,18 +44,62 @@ CURRENT_VERSION = {{ "#{`git log -1 --format=%ci | awk '{print $1}' | sed s/-/./
 # any assets
 ASSET_COMMIT = {{ "#{`git rev-list HEAD --max-count=1 --abbrev-commit -- public/-/assets/`.strip}" }}
 
-CONFIG = Config.load
+OptionParser.parse do |parser|
+  parser.banner = "Patchy - A temporary and light file uploader"
 
-Log.setup do |config|
-  backend = Log::IOBackend.new(formatter: Flib::Logger::FORMATTER)
-
-  config.bind "*", CONFIG.log_level, backend
-  config.bind "db.*", :none, backend
-  config.bind "http.*", :none, backend
-  config.bind "baked_file_handler.*", :none, backend
-  config.bind "redis.*", :none, backend
-  config.bind "lru_cache.*", CONFIG.log_level, backend
+  parser.on "-v", "--version", "Show version" do
+    puts "Patchy #{CURRENT_VERSION} (#{CURRENT_COMMIT})"
+    exit
+  end
+  parser.on "-h", "--help", "Show help" do
+    puts parser
+    exit
+  end
+  parser.on("--migrate", "Run any migrations (beta, use at your own risk!!)") do
+    migrate
+  end
 end
+
+def connect_to_db(config) : DB::Database
+  sql = DB.open("sqlite3://#{config.storage.db}/db.sqlite3")
+  sql.setup_connection do |conn|
+    conn.exec "PRAGMA foreign_keys = ON"
+  end
+
+  sql
+end
+
+def setup_logging(config : Config)
+  Log.setup do |log_config|
+    backend = Log::IOBackend.new(formatter: Flib::Logger::FORMATTER)
+
+    log_config.bind "*", config.log_level, backend
+    log_config.bind "db.*", :none, backend
+    log_config.bind "http.*", :none, backend
+    log_config.bind "baked_file_handler.*", :none, backend
+    log_config.bind "redis.*", :none, backend
+    log_config.bind "lru_cache.*", config.log_level, backend
+  end
+end
+
+def migrate : NoReturn
+  # CONFIG is already initialized at startup (Utils::S3::Client reads it), so
+  # calling Config.load again here would parse the config file a second time.
+  setup_logging(CONFIG)
+  Utils.create_dir(CONFIG.storage.db, "for database")
+
+  sql = connect_to_db(CONFIG)
+  Database::Migrations::Migrator.new(sql).migrate
+
+  exit
+rescue ex : DB::Error
+  reason = ex.message.presence || ex.class.name
+  Log.fatal &.emit("migration failed: #{reason}")
+  exit
+end
+
+CONFIG = Config.load
+setup_logging(CONFIG)
 
 Kemal.config.port = CONFIG.server.port
 Kemal.config.host_binding = CONFIG.server.host
@@ -69,10 +114,10 @@ add_context_storage_type(::UserSettings)
 Log.trace &.emit("current configuration: \n#{CONFIG.to_yaml}")
 
 Utils.create_dir(CONFIG.storage.db, "for database")
-SQL = DB.open("sqlite3://#{CONFIG.storage.db}/db.sqlite3")
+SQL = connect_to_db(CONFIG)
 
 Utils.check_dependencies
-Utils::DB.create_tables
+Database::Migrations::Migrator.new(SQL).check_pending_migrations
 Utils.create_dir(CONFIG.storage.files, "for files")
 Utils.create_dir(CONFIG.storage.thumbnails, "for thumbnails")
 Routing.register_all
