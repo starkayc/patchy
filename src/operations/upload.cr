@@ -33,6 +33,7 @@ module Operations
         Log.trace &.emit("rejected empty file")
         raise EmptyFile.new
       end
+      @fileinfo.size = bytes_read
 
       detect_extension(slice_for_magic_bytes)
 

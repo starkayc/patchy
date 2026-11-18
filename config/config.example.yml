@@ -173,6 +173,8 @@ views:
   show_file:
     autoplay_video: false
     autoplay_audio: false
+    navbar:
+      show_file_size: true
 
 # Will display an abuse email contact link
 # To disable, set it to empty (`""`)

@@ -1,6 +1,7 @@
 <%
   original_filename_ = HTML.escape(fileinfo.original_filename)
   filename_ = HTML.escape(fileinfo.filename)
+  filesize = fileinfo.size.try &.humanize_bytes
   extension_ = HTML.escape(fileinfo.extension)
   thumbnail = fileinfo.thumbnail
   full_filename = HTML.escape(fileinfo.filename + fileinfo.extension)
@@ -37,7 +38,7 @@
 <div class="media-container">
   <div class="navbar">
     <a href='/'><%= I18n.translate(locale, "go_back") %></a>
-    <a href='/-/file/<%= filename_ %>' download=''><%= I18n.translate(locale, "download_file") %> (<%= original_filename_ %>)</a>
+    <a href='/-/file/<%= filename_ %>' download=''><%= I18n.translate(locale, "download_file") %> (<%= original_filename_ %>) <%= (CONFIG.views.show_file.navbar.show_file_size && filesize) ? "(#{filesize})" : nil %></a>
     <%
       # Disable view button for .html
       if fileinfo.extension != ".html"

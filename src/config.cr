@@ -168,6 +168,13 @@ class Config
 
       property autoplay_video : Bool = false
       property autoplay_audio : Bool = false
+      property navbar : Navbar = Navbar.from_yaml("")
+
+      struct Navbar
+        include YAML::Serializable
+
+        property show_file_size : Bool = true
+      end
     end
   end
 

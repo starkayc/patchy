@@ -39,7 +39,8 @@ module Routes::Views
       if fileinfo.nil?
         return templated "show_file_not_exist"
       end
-    rescue
+    rescue ex
+      Log.debug &.emit("error when retrieving file '#{filename}'", error: ex.message)
       return templated "show_file_error"
     end
 
