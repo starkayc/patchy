@@ -1,4 +1,4 @@
-.PHONY: build build-static run fmt typer clean check-shards
+.PHONY: build build-static run fmt typer clean check-shards test
 
 PROGRAM_NAME=patchy
 
@@ -24,7 +24,10 @@ check-shards:
 	shards check
 
 fmt:
-	crystal tool format ./src
+	crystal tool format ./src ./spec
+
+test:
+	crystal spec --error-trace
 
 typer:
 	./bin/typer --progress --stats ./src/$(PROGRAM_NAME).cr src
