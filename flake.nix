@@ -37,7 +37,7 @@
           inputsFrom = [ self.packages.${system}.default ];
           nativeBuildInputs = deps;
           packages = with pkgs; [
-            crystal_1_19
+            crystal_1_21
             libllvm
             libffi
             crystal2nix
