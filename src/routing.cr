@@ -22,6 +22,7 @@ module Kemal
 end
 
 module Routing
+  Log = ::Log.for(self)
   extend self
 
   before_all do |env|
@@ -87,14 +88,15 @@ module Routing
 
     if CONFIG.rate_limits.enabled && CONFIG.rate_limits.files_per_ip > 0
       time_since_first_upload = Time.utc.to_unix - ip_info.date
-      time_until_unban = ip_info.date - Time.utc.to_unix + CONFIG.rate_limits.rate_limit_period
+      seconds_until_unban = ip_info.date - Time.utc.to_unix + CONFIG.rate_limits.rate_limit_period
 
       if time_since_first_upload > CONFIG.rate_limits.rate_limit_period
         Database::IPS.delete(ip_info.ip)
       end
 
       if ip_info.count >= CONFIG.rate_limits.files_per_ip && time_since_first_upload < CONFIG.rate_limits.rate_limit_period
-        ee 401, "Rate limited! Try again in #{time_until_unban} seconds"
+        Log.debug &.emit("upload rejected, IP '#{ip_info.ip}' has been rate limited", seconds_until_unban: seconds_until_unban)
+        ee 401, "Rate limited! Try again in #{seconds_until_unban} seconds"
       end
     end
   end
