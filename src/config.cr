@@ -224,7 +224,7 @@ class Config
       # How often should the check of old files be performed? (in seconds)
       property delete_files_check : Int32 = 1800
       # The lenght of the delete key
-      property delete_key_length : Int32 = 6
+      property delete_key_length : Int32 = 10
     end
 
     property magic_bytes : MagicBytes = MagicBytes.from_yaml("")

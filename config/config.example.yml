@@ -54,7 +54,12 @@ uploads:
     delete_files_after: 168
     # In seconds
     delete_files_check: 1800
-    delete_key_length: 4
+    # The length of the deletion key,
+    # is recommended to have a length of >=10
+    # to prevent bruteforce attacks.
+    #
+    # Leaving it to `0` disables the deletion key
+    delete_key_length: 10
   magic_bytes:
     # How many bytes of the uploaded file should be thrown into the buffer
     # so libmagic can detect it's MIME type and extension.
