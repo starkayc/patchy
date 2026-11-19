@@ -205,6 +205,12 @@ class Config
     property size_limit : Int16 = 512
     property enable_checksums : Bool = true
 
+    # Log the IP address of the user that uploaded a file.
+    # It is useful to report the IP addresses of bad actors
+    # in case something not desired is uploaded
+    # but is completely optional. Off by default.
+    property log_ip_address : Bool = false
+
     # Blocked extensions that are not allowed to be uploaded to the server
     property blocked_extensions : Array(String) = [] of String
 

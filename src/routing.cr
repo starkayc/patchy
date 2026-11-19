@@ -22,7 +22,8 @@ module Kemal
 end
 
 module Routing
-  Log = ::Log.for(self)
+  Log   = ::Log.for(self)
+  LogRL = Log.for("rate_limits")
   extend self
 
   before_all do |env|
@@ -79,14 +80,15 @@ module Routing
       ee 401, "The administrator has blocked your VPN provider for uploading files"
     end
 
-    if !ip
+    if (CONFIG.uploads.log_ip_address || CONFIG.rate_limits.enabled) && !ip
       ee 401, "X-Real-IP header not present. Contact the admin to fix this!"
     end
 
-    ip_info = Database::IPS.select(ip)
-    return if ip_info.nil?
-
     if CONFIG.rate_limits.enabled && CONFIG.rate_limits.files_per_ip > 0
+      ip_info = Database::IPS.select(ip)
+      LogRL.trace &.emit("getting saved ip information", ip_info: ip_info.to_json)
+      return if ip_info.nil?
+
       time_since_first_upload = Time.utc.to_unix - ip_info.date
       seconds_until_unban = ip_info.date - Time.utc.to_unix + CONFIG.rate_limits.rate_limit_period
 

@@ -9,6 +9,12 @@ storage:
   db: "./data/db/"
 
 # Rate limit uploads per IP address
+# This keeps the IP address of the user uploading files
+# for the amount of seconds that is set in rate_limit_period
+#
+# This will not associate the IP address of the user uploading
+# files to their files, unless you have set `uploads.log_ip_address`
+# to `true`
 rate_limits:
   enabled: false
   # How many files can be uploaded in the `rate_limit_period` time span.
@@ -34,6 +40,11 @@ uploads:
   # Enable checksumming of files, it uses the SHA1 hashing algorithm
   # and the computed hash will be used for ETag headers.
   enable_checksums: false
+  # Log the IP address of the user that uploaded a file.
+  # It is useful to report the IP addresses of bad actors
+  # in case something not desired is uploaded
+  # but is completely optional. Off by default.
+  log_ip_address: false
   # Blocked extensions that are not allowed to be uploaded to the server
   blocked_extensions:
     - "exe"

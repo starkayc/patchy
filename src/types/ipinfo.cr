@@ -1,7 +1,8 @@
 struct IPInfo
-  # Without this, this class will not be able to be used as `as: IP` on
+  # Without this, this class will not be able to be used as `as: IPInfo` on
   # SQL queries
   include DB::Serializable
+  include JSON::Serializable
 
   property ip : String
   property count : Int32

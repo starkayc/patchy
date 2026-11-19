@@ -9,7 +9,7 @@ struct Fileinfo
   property extension : String
   property uploaded_at : Int64
   property checksum : String?
-  property ip : String
+  property ip : String?
   property delete_key : String
   property thumbnail : String?
   property size : Int64?
@@ -20,14 +20,14 @@ struct Fileinfo
     @extension = "",
     @uploaded_at = 0,
     @checksum = nil,
-    @ip = "",
+    @ip = nil,
     @delete_key = "",
     @thumbnail = nil,
     @size = 0,
   )
   end
 
-  def to_tuple : Tuple(String, String, String, Int64, String?, String, String, String?, Int64?)
+  def to_tuple : Tuple(String, String, String, Int64, String?, String?, String, String?, Int64?)
     {% begin %}
       {
         {{ @type.instance_vars.map(&.name).splat }}
