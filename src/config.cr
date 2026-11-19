@@ -187,7 +187,7 @@ class Config
     property enabled : Bool = false
     # The API key for admin routes. It's passed as a "X-Api-Key" header to the
     # request
-    property api_key : String? = nil
+    property api_key : String = ""
   end
 
   property uploads : Uploads = Uploads.from_yaml("")
@@ -371,6 +371,13 @@ class Config
     end
     if config.storage.thumbnails.ends_with?('/')
       config.storage.thumbnails = config.storage.thumbnails.chomp('/')
+    end
+
+    if config.admin.enabled
+      if config.admin.api_key.empty?
+        Log.fatal &.emit("Config: admin.api_key cannot be empty when admin.enabled is true!")
+        exit(1)
+      end
     end
   end
 
