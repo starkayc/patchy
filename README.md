@@ -158,7 +158,7 @@ server {
     proxy_pass_request_headers      on;
   }
 
-  # This should be the size_limit value (from config.yml)
+  # This should be the uploads.size_limit value (from config.yml)
   client_max_body_size 512M;
 
   listen 443 ssl;
