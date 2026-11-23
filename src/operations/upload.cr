@@ -32,7 +32,6 @@ module Operations
         Log.trace &.emit("rejected empty file")
         raise EmptyFile.new
       end
-      @fileinfo.size = bytes_read
 
       detect_extension(slice_for_magic_bytes)
 
@@ -46,11 +45,13 @@ module Operations
         # sha256 sum
         # https://github.com/taylorfinnell/awscr-s3/issues/149#issuecomment-2925707541
         body.rewind
+        @fileinfo.size = body.size
         Utils::S3::Client.as(Utils::S3::S3).upload(full_filename, body)
       else
         File.open(file_path, "wb") do |output|
           output.write(slice_for_magic_bytes)
           IO.copy(@uploaded_file.body, output)
+          @fileinfo.size = output.size
         end
         generate_checksum(file_path)
       end
