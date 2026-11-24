@@ -15,15 +15,15 @@ describe "POST /-/api/admin/fileinfo" do
 
     response.status_code.should eq(200)
     body = JSON.parse(response.body)
-    body["successfull"].as_i.should eq(1)
-    body["successfullFiles"].as_h.keys.should eq([id])
+    body["successful"].as_i.should eq(1)
+    body["successfulFiles"].as_h.keys.should eq([id])
   end
 
   it "reports unknown files as failed" do
     response = server.post("/-/api/admin/fileinfo", body: %({"files":["NOPE"]}), headers: PatchyTest.json_headers("spec-key"))
 
     body = JSON.parse(response.body)
-    body["successfull"].as_i.should eq(0)
+    body["successful"].as_i.should eq(0)
     body["failed"].as_i.should eq(1)
     body["failedFiles"].as_a.should eq([JSON::Any.new("NOPE")])
   end

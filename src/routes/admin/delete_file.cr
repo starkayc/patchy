@@ -4,10 +4,10 @@ module Routes::Admin
   struct DeletionResponse
     include JSON::Serializable
 
-    property successfull : Int32 = 0
+    property successful : Int32 = 0
     property failed : Int32 = 0
-    @[JSON::Field(key: "successfullFiles")]
-    property successfull_files : Array(String) = [] of String
+    @[JSON::Field(key: "successfulFiles")]
+    property successful_files : Array(String) = [] of String
     @[JSON::Field(key: "failedFiles")]
     property failed_files : Array(Hash(String, String?)) = [] of Hash(String, String?)
 
@@ -15,8 +15,8 @@ module Routes::Admin
     end
 
     def add_successful(filename : String) : Array(String)
-      @successfull = @successfull + 1
-      successfull_files << filename
+      @successful = @successful + 1
+      successful_files << filename
     end
 
     def add_failed(failed_file : Hash(String, String?)) : Array(Hash(String, String?))

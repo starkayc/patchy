@@ -15,8 +15,8 @@ describe "POST /-/api/admin/delete" do
 
     response.status_code.should eq(200)
     body = JSON.parse(response.body)
-    body["successfull"].as_i.should eq(1)
-    body["successfullFiles"].as_a.should eq([JSON::Any.new(id)])
+    body["successful"].as_i.should eq(1)
+    body["successfulFiles"].as_a.should eq([JSON::Any.new(id)])
     server.stored_files.should be_empty
     server.raw_get("/-/file/#{id}.jpg").status.should eq(404)
   end
@@ -25,7 +25,7 @@ describe "POST /-/api/admin/delete" do
     response = server.post("/-/api/admin/delete", body: %({"files":["NOPE"]}), headers: PatchyTest.json_headers("spec-key"))
 
     body = JSON.parse(response.body)
-    body["successfull"].as_i.should eq(0)
+    body["successful"].as_i.should eq(0)
     body["failed"].as_i.should eq(1)
     body["failedFiles"].as_a.first.as_h.keys.should eq(["NOPE"])
   end
