@@ -171,6 +171,7 @@ module Routing
 
       post "/delete", Routes::Admin, :delete_file
       post "/fileinfo", Routes::Admin, :retrieve_file_info
+      get "/allfiles", Routes::Admin, :retrieve_all_files
       get "/torexitnodes", Routes::Admin, :tor_exit_nodes
       get "/vpnips", Routes::Admin, :vpn_ips
       get "/cachedfiles", Routes::Admin, :cached_files

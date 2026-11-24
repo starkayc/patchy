@@ -112,6 +112,15 @@ module Database::Files
   #  Misc
   # -------------------
 
+  def select_all : Array(Fileinfo)
+    request = <<-SQL
+      SELECT *
+      FROM #{TABLE_NAME}
+      SQL
+
+    SQL.query_all(request, as: Fileinfo)
+  end
+
   def old_files : Array(Fileinfo)
     request = <<-SQL
       SELECT *
