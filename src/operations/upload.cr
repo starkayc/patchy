@@ -51,8 +51,9 @@ module Operations
         File.open(file_path, "wb") do |output|
           output.write(slice_for_magic_bytes)
           IO.copy(@uploaded_file.body, output)
-          @fileinfo.size = output.size
         end
+        # stat after close: buffered writes report 0 while the handle is open
+        @fileinfo.size = File.size(file_path)
         generate_checksum(file_path)
       end
     end
