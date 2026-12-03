@@ -4,19 +4,19 @@ module Routes::Admin
   struct FileinfoResponse
     include JSON::Serializable
 
-    property successfull : Int32 = 0
+    property successful : Int32 = 0
     property failed : Int32 = 0
-    @[JSON::Field(key: "successfullFiles")]
-    property successfull_files : Hash(String, Fileinfo) = {} of String => Fileinfo
+    @[JSON::Field(key: "successfulFiles")]
+    property successful_files : Hash(String, Fileinfo) = {} of String => Fileinfo
     @[JSON::Field(key: "failedFiles")]
     property failed_files : Array(String) = [] of String
 
     def initialize
     end
 
-    def add_successfull(filename : String, fileinfo : Fileinfo) : Fileinfo
-      @successfull = @successfull + 1
-      successfull_files[filename] = fileinfo
+    def add_successful(filename : String, fileinfo : Fileinfo) : Fileinfo
+      @successful = @successful + 1
+      successful_files[filename] = fileinfo
     end
 
     def add_failed(filename : String) : Array(String)
@@ -48,7 +48,7 @@ module Routes::Admin
       begin
         fileinfo = Database::Files.select(filename)
         if fileinfo
-          res.add_successfull(filename, fileinfo)
+          res.add_successful(filename, fileinfo)
         else
           res.add_failed(filename)
         end

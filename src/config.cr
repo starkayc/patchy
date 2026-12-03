@@ -168,6 +168,13 @@ class Config
 
       property autoplay_video : Bool = false
       property autoplay_audio : Bool = false
+      property navbar : Navbar = Navbar.from_yaml("")
+
+      struct Navbar
+        include YAML::Serializable
+
+        property show_file_size : Bool = true
+      end
     end
   end
 
@@ -180,7 +187,7 @@ class Config
     property enabled : Bool = false
     # The API key for admin routes. It's passed as a "X-Api-Key" header to the
     # request
-    property api_key : String? = nil
+    property api_key : String = ""
   end
 
   property uploads : Uploads = Uploads.from_yaml("")
@@ -198,6 +205,12 @@ class Config
     property size_limit : Int16 = 512
     property enable_checksums : Bool = true
 
+    # Log the IP address of the user that uploaded a file.
+    # It is useful to report the IP addresses of bad actors
+    # in case something not desired is uploaded
+    # but is completely optional. Off by default.
+    property log_ip_address : Bool = false
+
     # Blocked extensions that are not allowed to be uploaded to the server
     property blocked_extensions : Array(String) = [] of String
 
@@ -211,7 +224,7 @@ class Config
       # How often should the check of old files be performed? (in seconds)
       property delete_files_check : Int32 = 1800
       # The lenght of the delete key
-      property delete_key_length : Int32 = 6
+      property delete_key_length : Int32 = 10
     end
 
     property magic_bytes : MagicBytes = MagicBytes.from_yaml("")
@@ -386,6 +399,13 @@ class Config
     end
     if config.storage.thumbnails.ends_with?('/')
       config.storage.thumbnails = config.storage.thumbnails.chomp('/')
+    end
+
+    if config.admin.enabled
+      if config.admin.api_key.empty?
+        Log.fatal &.emit("Config: admin.api_key cannot be empty when admin.enabled is true!")
+        exit(1)
+      end
     end
   end
 

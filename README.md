@@ -16,8 +16,13 @@ Uses a low amount of memory, it works without JS, it can be used on other
 software like Chatterino2 and ShareX and it has other features that are listed
 bellow
 
+## Instances
+
 There is an instance of this software running at
 [patchy.moe](https://patchy.moe)
+
+If you want to use another Patchy instance, you can find a list of instances
+here: <https://codeberg.org/Fijxu/patchy-instances>
 
 ## Why is called Patchy?
 
@@ -101,8 +106,8 @@ course) and `quay.io`. You can use whatever image registry you want to use.
 - Create a folder with the name you want
 - Download the [docker-compose.yml](./docker-compose.yml) file into the folder
   you created
-- **If you are using docker**, create the data folder using `mkdir ./data &&
-  sudo chown -R 10000:10000 ./data`
+- **If you are using docker**, create the data folder using
+  `mkdir ./data && sudo chown -R 10000:10000 ./data`
 - Run it using `docker compose up` if using docker or `podman compose up` if
   using Podman. If it works fine, then you can append the `-d` argument next to
   leave the container running on the background
@@ -122,8 +127,8 @@ course) and `quay.io`. You can use whatever image registry you want to use.
 - Change the settings file `./config/config.yml` according to what you need.
 - Setup a systemd service to keep the uploader running. Copy
   [patchy.service](./patchy.service) into `/etc/systemd/system/patchy.service`
-- Give permissions to the `/opt/patchy` folder to the user `patchy` using `sudo
-  chown -R 10000:10000 /opt/patchy`
+- Give permissions to the `/opt/patchy` folder to the user `patchy` using
+  `sudo chown -R 10000:10000 /opt/patchy`
 - Start the uploader using `sudo systemctl start patchy`
 
 > [!WARNING]
@@ -147,13 +152,13 @@ server {
     proxy_pass http://127.0.0.1:8080;
     # This if you want to use a UNIX socket instead
     # proxy_pass http://unix:/tmp/patchy.sock;
-    proxy_set_header X-Real-IP   $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
     proxy_set_header X-Forwarded-Host  $host;
     proxy_pass_request_headers      on;
   }
 
-  # This should be the size_limit value (from config.yml)
+  # This should be the uploads.size_limit value (from config.yml)
   client_max_body_size 512M;
 
   listen 443 ssl;

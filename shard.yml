@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/crystal-lang/shards/master/docs/shard.yml.schema.json
 name: patchy
-version: 0.9.9
+version: 1.0.0
 
 authors:
   - Fijxu <fijxu@nadeko.net>
@@ -21,7 +21,7 @@ dependencies:
   baked_file_handler:
     github: ralsina/baked_file_handler
   baked_file_system:
-    github: fijxu/baked_file_system_no_gzip
+    github: schovi/baked_file_system
   redis:
     github: jgaskins/redis
   flib:

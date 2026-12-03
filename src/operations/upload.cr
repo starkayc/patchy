@@ -3,9 +3,8 @@ module Operations
 
   class Upload
     @uploaded_file : HTTP::FormData::Part
-    @ip_addr : String
+    @ip_addr : String?
     getter fileinfo : Fileinfo = Fileinfo.new
-    @ip : IPInfo = IPInfo.new
     @user_settings : ::UserSettings
 
     def initialize(@uploaded_file, @ip_addr, @user_settings)
@@ -46,12 +45,15 @@ module Operations
         # sha256 sum
         # https://github.com/taylorfinnell/awscr-s3/issues/149#issuecomment-2925707541
         body.rewind
+        @fileinfo.size = body.size
         Utils::S3::Client.as(Utils::S3::S3).upload(full_filename, body)
       else
         File.open(file_path, "wb") do |output|
           output.write(slice_for_magic_bytes)
           IO.copy(@uploaded_file.body, output)
         end
+        # stat after close: buffered writes report 0 while the handle is open
+        @fileinfo.size = File.size(file_path)
         generate_checksum(file_path)
       end
     end
@@ -76,6 +78,12 @@ module Operations
       end
     end
 
+    private def track_ip_upload(ip_addr, uploaded_at)
+      ip_info = IPInfo.new(ip: ip_addr, date: uploaded_at)
+      exists = Database::IPS.insert(ip_info).rows_affected == 0
+      Database::IPS.increase_count(ip_info) if exists
+    end
+
     def process : Nil
       if filename = @uploaded_file.filename
         @fileinfo.original_filename = filename
@@ -95,9 +103,7 @@ module Operations
 
       writefile
 
-      @fileinfo.ip = @ip_addr.to_s
-      @ip.ip = @ip_addr.to_s
-      @ip.date = @fileinfo.uploaded_at
+      @fileinfo.ip = @ip_addr.to_s if CONFIG.uploads.log_ip_address
 
       if CONFIG.uploads.deletion.delete_key_length > 0
         @fileinfo.delete_key = Random.base58(CONFIG.uploads.deletion.delete_key_length)
@@ -113,8 +119,9 @@ module Operations
 
       begin
         Database::Files.insert(@fileinfo)
-        exists = Database::IPS.insert(@ip).rows_affected == 0
-        Database::IPS.increase_count(@ip) if exists
+        if CONFIG.rate_limits.enabled
+          track_ip_upload(@ip_addr.to_s, @fileinfo.uploaded_at)
+        end
       rescue ex
         Log.error &.emit("an error ocurred when trying to insert the data into the DB", error: ex.message)
         raise DBError.new

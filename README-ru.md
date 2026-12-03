@@ -6,6 +6,7 @@
 -->
 
 [English 🇬🇧](./README.md)
+[Español 🇪🇸](./README-es.md)
 
 ---
 
@@ -94,8 +95,8 @@ Patchy публикует образы в два реестра: `git.nadeko.net
 
 - Создайте папку с любым именем
 - Скачайте файл [docker-compose.yml](./docker-compose.yml) в созданную папку
-- **Если вы используете Docker**, создайте папку данных: `mkdir ./data && sudo
-  chown -R 10000:10000 ./data`
+- **Если вы используете Docker**, создайте папку данных:
+  `mkdir ./data && sudo chown -R 10000:10000 ./data`
 - Запустите через `docker compose up` (Docker) или `podman compose up` (Podman).
   Если всё работает, добавьте флаг `-d` для запуска в фоне.
 
@@ -114,8 +115,8 @@ Patchy публикует образы в два реестра: `git.nadeko.net
 - Настройте файл `./config/config.yml` под свои нужды.
 - Настройте службу systemd для автозапуска. Скопируйте
   [patchy.service](./patchy.service) в `/etc/systemd/system/patchy.service`
-- Выдайте права на папку `/opt/patchy` пользователю `patchy`: `sudo chown -R
-  10000:10000 /opt/patchy`
+- Выдайте права на папку `/opt/patchy` пользователю `patchy`:
+  `sudo chown -R 10000:10000 /opt/patchy`
 - Запустите загрузчик: `sudo systemctl start patchy`
 
 > [!WARNING]
@@ -138,13 +139,13 @@ server {
     proxy_pass http://127.0.0.1:8080;
     # Если вы хотите использовать UNIX-сокет вместо этого:
     # proxy_pass http://unix:/tmp/patchy.sock;
-    proxy_set_header X-Real-IP   $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
     proxy_set_header X-Forwarded-Host  $host;
     proxy_pass_request_headers      on;
   }
 
-  # Это значение должно соответствовать size_limit (из config.yml)
+  # Это значение должно соответствовать uploads.size_limit (из config.yml)
   client_max_body_size 512M;
 
   listen 443 ssl;
