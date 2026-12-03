@@ -22,6 +22,8 @@ module Kemal
 end
 
 module Routing
+  Log   = ::Log.for(self)
+  LogRL = Log.for("rate_limits")
   extend self
 
   before_all do |env|
@@ -78,23 +80,25 @@ module Routing
       ee 401, "The administrator has blocked your VPN provider for uploading files"
     end
 
-    if !ip
+    if (CONFIG.uploads.log_ip_address || CONFIG.rate_limits.enabled) && !ip
       ee 401, "X-Real-IP header not present. Contact the admin to fix this!"
     end
 
-    ip_info = Database::IPS.select(ip)
-    return if ip_info.nil?
-
     if CONFIG.rate_limits.enabled && CONFIG.rate_limits.files_per_ip > 0
+      ip_info = Database::IPS.select(ip)
+      LogRL.trace &.emit("getting saved ip information", ip_info: ip_info.to_json)
+      return if ip_info.nil?
+
       time_since_first_upload = Time.utc.to_unix - ip_info.date
-      time_until_unban = ip_info.date - Time.utc.to_unix + CONFIG.rate_limits.rate_limit_period
+      seconds_until_unban = ip_info.date - Time.utc.to_unix + CONFIG.rate_limits.rate_limit_period
 
       if time_since_first_upload > CONFIG.rate_limits.rate_limit_period
         Database::IPS.delete(ip_info.ip)
       end
 
       if ip_info.count >= CONFIG.rate_limits.files_per_ip && time_since_first_upload < CONFIG.rate_limits.rate_limit_period
-        ee 401, "Rate limited! Try again in #{time_until_unban} seconds"
+        Log.debug &.emit("upload rejected, IP '#{ip_info.ip}' has been rate limited", seconds_until_unban: seconds_until_unban)
+        ee 401, "Rate limited! Try again in #{seconds_until_unban} seconds"
       end
     end
   end
@@ -167,6 +171,7 @@ module Routing
 
       post "/delete", Routes::Admin, :delete_file
       post "/fileinfo", Routes::Admin, :retrieve_file_info
+      get "/allfiles", Routes::Admin, :retrieve_all_files
       get "/torexitnodes", Routes::Admin, :tor_exit_nodes
       get "/vpnips", Routes::Admin, :vpn_ips
       get "/cachedfiles", Routes::Admin, :cached_files

@@ -12,3 +12,10 @@ repos:
         entry: ameba
         language: system
         types: [crystal]
+      - id: crystal-spec
+        name: Run Tests (crystal spec)
+        entry: crystal spec --verbose
+        language: system
+        always_run: true
+        pass_filenames: false
+        verbose: true

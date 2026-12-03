@@ -11,6 +11,6 @@
       "initCommands": [
         "command script import ${workspaceFolder}/.vscode/crystal_formatters.py"
       ]
-    },
+    }
   ]
 }

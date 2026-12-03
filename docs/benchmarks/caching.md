@@ -11,9 +11,9 @@ and with this cache configuration:
 
 ```yaml
 cache:
-    enabled: true
-    max_size: 256
-    max_allowed_filesize: 512
+  enabled: true
+  max_size: 256
+  max_allowed_filesize: 512
 ```
 
 I also compiled patchy using `Kemal.config.logging = false` on `patchy.cr` to
@@ -26,7 +26,7 @@ got:
 
 ### With cache
 
-```
+```console
 $ wrk -c 100 http://localhost:10006/-/file/A63
 Running 10s test @ http://localhost:10006/-/file/A63
   2 threads and 100 connections
@@ -38,7 +38,7 @@ Requests/sec:   1843.40
 Transfer/sec:    843.64MB
 ```
 
-```
+```console
 $ sudo strace -e trace=open,openat -p $(pidof patchy)
 strace: Process 24260 attached
 openat(AT_FDCWD, "./data/files/A63.png", O_RDONLY|O_CLOEXEC) = 12
@@ -49,16 +49,16 @@ openat(AT_FDCWD, "/home/user/git/patchy/data/files/A63.png", O_RDONLY|O_CLOEXEC)
 --- SIGPIPE {si_signo=SIGPIPE, si_code=SI_USER, si_pid=24260, si_uid=1000} ---
 ```
 
-**1843req/s** with only one syscall
-(`openat(AT_FDCWD, "/home/user/git/patchy/data/files/A63.png", O_RDONLY|O_CLOEXEC) = 12`)
-to the file being retrieved. Pretty ok.
-(`--- SIGPIPE {si_signo=SIGPIPE, si_code=SI_USER, si_pid=24260, si_uid=1000} ---`
-messages appear when `wrk` finishes the benchmark since it breaks the HTTP
-connection, so that's nothing to worry about)
+**1843req/s** with only one syscall (`openat(AT_FDCWD,
+"/home/user/git/patchy/data/files/A63.png", O_RDONLY|O_CLOEXEC) = 12`) to the
+file being retrieved. Pretty ok. (`--- SIGPIPE {si_signo=SIGPIPE,
+si_code=SI_USER, si_pid=24260, si_uid=1000} ---` messages appear when `wrk`
+finishes the benchmark since it breaks the HTTP connection, so that's nothing to
+worry about)
 
 ### Without cache
 
-```
+```console
 $ wrk -c 100 http://localhost:10006/-/file/A63
 Running 10s test @ http://localhost:10006/-/file/A63
   2 threads and 100 connections
@@ -70,7 +70,7 @@ Requests/sec:    720.59
 Transfer/sec:    331.09MB
 ```
 
-```
+```console
 $ sudo strace -e trace=open,openat -p $(pidof patchy)
 strace: Process 24978 attached
 openat(AT_FDCWD, "/etc/mime.types", O_RDONLY|O_CLOEXEC) = 12

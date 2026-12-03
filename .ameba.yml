@@ -33,3 +33,8 @@ Style/RedundantReturn:
   Enabled: true
   AllowMultiReturn: true
   AllowEmptyReturn: true
+
+Style/HeredocIndent:
+  Enabled: true
+  IndentBy: 2
+  BodyAutoDedent: true

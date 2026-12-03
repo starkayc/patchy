@@ -1,23 +1,7 @@
 module Database::IPS
   extend self
   Log = ::Log.for(self)
-  nodeProperties
-  Utils::DB.database_create
-
-  def create_table : Nil
-    request = <<-SQL
-      CREATE TABLE
-      IF NOT EXISTS #{TABLE_NAME}
-      (
-      ip text,
-      count integer DEFAULT 0,
-      date integer,
-      PRIMARY KEY(ip)
-      )
-      SQL
-
-    SQL.exec(request)
-  end
+  include Utils::DB
 
   # -------------------
   #  Insert / Delete

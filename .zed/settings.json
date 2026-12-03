@@ -2,11 +2,11 @@
   "languages": {
     "TypeScript": {
       "language_servers": ["!deno", "typescript-language-server", "..."],
-      "formatter": "prettier",
+      "formatter": "prettier"
     },
     "JavaScript": {
       "language_servers": ["!deno", "typescript-language-server", "..."],
-      "formatter": "prettier",
-    },
-  },
+      "formatter": "prettier"
+    }
+  }
 }

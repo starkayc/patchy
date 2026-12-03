@@ -24,9 +24,6 @@
       system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
-        deps = with pkgs; [
-          sqlite
-        ];
       in
       {
         packages = {
@@ -34,17 +31,24 @@
         };
 
         devShells.default = pkgs.mkShell {
-          inputsFrom = [ self.packages.${system}.default ];
-          nativeBuildInputs = deps;
           packages = with pkgs; [
-            crystal_1_19
+            crystal_1_21
             libllvm
             libffi
+            pkg-config
+            # for the database
+            sqlite
             crystal2nix
             nix-prefetch-git
             nix
             nixfmt
             nixd
+            # for development purposes
+            # nodejs to run prettier or any other program
+            # made in JS and Node
+            nodejs
+            markdownlint-cli2
+            prettier
             # for libmagic!
             file
             esbuild
@@ -53,11 +57,6 @@
             # to test workflows locally
             forgejo-runner
           ];
-          # sqlite library needs to be in the LD_LIBRARY_PATH environment variable
-          # so crystal can detect it in the linking stage.
-          shellHook = ''
-            export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:${pkgs.lib.makeLibraryPath deps}"
-          '';
         };
       }
     )

@@ -1,8 +1,7 @@
 module Database::Files
   extend self
   Log = ::Log.for(self)
-  nodeProperties
-  Utils::DB.database_create
+  include Utils::DB
 
   def create_table : Nil
     request = <<-SQL
@@ -31,7 +30,7 @@ module Database::Files
   def insert(fileinfo : Fileinfo) : Nil
     request = <<-SQL
       INSERT INTO #{TABLE_NAME}
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
       ON CONFLICT DO NOTHING
       SQL
 
@@ -112,6 +111,15 @@ module Database::Files
   # -------------------
   #  Misc
   # -------------------
+
+  def select_all : Array(Fileinfo)
+    request = <<-SQL
+      SELECT *
+      FROM #{TABLE_NAME}
+      SQL
+
+    SQL.query_all(request, as: Fileinfo)
+  end
 
   def old_files : Array(Fileinfo)
     request = <<-SQL

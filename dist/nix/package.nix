@@ -1,23 +1,25 @@
 {
-  crystal_1_19,
+  crystal_1_21,
   pkg-config,
   fetchgit,
   git,
   shards,
   sqlite,
   openssl,
+  file,
 }:
 
 let
-  crystal = crystal_1_19;
+  crystal = crystal_1_21;
 in
 crystal.buildCrystalPackage rec {
   pname = "patchy";
-  version = "0.9.9";
+  version = "1.0.0";
   src = fetchgit {
     url = "https://codeberg.org/Fijxu/patchy";
     leaveDotGit = true;
-    hash = "sha256-+zcR/NRSjuCuMqokuUZqrscSDFzFwJJ70o9iokHz0rU=";
+    tag = "${version}";
+    hash = "sha256-ZwstAECRcjgec39may3tJD/pD6jIBlEo6yKmoRqeYxQ=";
   };
 
   doCheck = false;
@@ -32,6 +34,7 @@ crystal.buildCrystalPackage rec {
   buildInputs = [
     openssl
     sqlite
+    file
   ];
 
   format = "crystal";
