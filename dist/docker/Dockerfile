@@ -59,8 +59,10 @@ RUN rm -rf /var/cache/apk/* /tmp/*
 
 WORKDIR /patchy
 
-# Default environment variables for the container
-ENV UPLOADER_STORAGE="{files: /data/files, thumbnails: /data/thumbnails, db: /data/db/db.sqlite3}"
+# Default environment variables for the container.
+# storage.db is a DIRECTORY; the app appends /db.sqlite3 itself. Putting the
+# filename here makes startup mkdir the existing DB file and exit "File exists".
+ENV UPLOADER_STORAGE="{files: /data/files, thumbnails: /data/thumbnails, db: /data/db}"
 
 RUN adduser -u 10000 -S patchy
 
