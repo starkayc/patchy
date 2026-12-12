@@ -34,17 +34,20 @@ end
 {% end %}
 
 # https://github.com/iv-org/invidious/blob/90e94d4e6cc126a8b7a091d12d7a5556bfe369d5/src/invidious.cr#L78
-# CURRENT_BRANCH prefers the build arg (passed via Docker --build-arg) so that
-# GitHub Actions detached-HEAD checkouts don't produce a garbage branch name.
-CURRENT_BRANCH  = {{ env("CURRENT_BRANCH") || "#{`git branch | sed -n '/* /s///p'`.strip}" }}
-CURRENT_COMMIT  = {{ "#{`git rev-list HEAD --max-count=1 --abbrev-commit`.strip}" }}
-CURRENT_VERSION = {{ "#{`git log -1 --format=%ci | awk '{print $1}' | sed s/-/./g`.strip}" }}
+# All three prefer a build arg (passed via Docker --build-arg), so the image
+# build never needs the .git directory and a detached-HEAD checkout does not
+# produce a garbage branch name. The git fallback is for a bare `crystal build`
+# in a real checkout; each one is guarded so a missing .git cannot fail it.
+CURRENT_BRANCH  = {{ env("CURRENT_BRANCH") || "#{`git branch 2>/dev/null | sed -n '/* /s///p'`.strip}" }}
+CURRENT_COMMIT  = {{ env("CURRENT_COMMIT") || "#{`git rev-list HEAD --max-count=1 --abbrev-commit 2>/dev/null || echo unknown`.strip}" }}
+CURRENT_VERSION = {{ env("CURRENT_VERSION") || "#{`v=$(git log -1 --format=%ci 2>/dev/null | awk '{print $1}' | sed s/-/./g); echo ${v:-unknown}`.strip}" }}
 
 # Taken from invidious!
 # This is used to determine the `?v=` on the end of file URLs (for cache busting). We
 # only need to expire modified assets, so we can use this to find the last commit that changes
-# any assets
-ASSET_COMMIT = {{ "#{`git rev-list HEAD --max-count=1 --abbrev-commit -- public/-/assets/`.strip}" }}
+# any assets. It is a build arg for the same reason as the values above: the
+# image build has no .git to ask.
+ASSET_COMMIT = {{ env("ASSET_COMMIT") || "#{`git rev-list HEAD --max-count=1 --abbrev-commit -- public/-/assets/ 2>/dev/null || echo unknown`.strip}" }}
 
 OptionParser.parse do |parser|
   parser.banner = "Patchy - A temporary and light file uploader"
