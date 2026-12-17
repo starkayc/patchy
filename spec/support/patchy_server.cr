@@ -16,7 +16,7 @@ module PatchyTest
   LINK_ENV = "PATCHY_LINK_FLAGS"
 
   # Result of a request sent over a raw socket, needed for chunked bodies.
-  record RawResponse, status : Int32, body : String
+  record RawResponse, status : Int32, body : String, headers : Hash(String, String) = {} of String => String
 
   def binary : String
     build
@@ -142,8 +142,13 @@ module PatchyTest
     lines = head.split("\r\n")
     status = lines.empty? ? 0 : lines.first.split(' ')[1].to_i
     chunked = lines.any? { |line| line.downcase.starts_with?("transfer-encoding:") && line.downcase.includes?("chunked") }
+    headers = {} of String => String
+    lines[1..]?.try &.each do |line|
+      name, value = line.split(":", 2)
+      headers[name.downcase] = value.strip if value
+    end
 
-    RawResponse.new(status: status, body: chunked ? decode_chunked(body) : body)
+    RawResponse.new(status: status, body: chunked ? decode_chunked(body) : body, headers: headers)
   end
 
   private def decode_chunked(body : String) : String
@@ -175,7 +180,8 @@ module PatchyTest
                  delete_key_length : Int32 = 10,
                  admin_enabled : Bool = false,
                  admin_api_key : String = "",
-                 checksums : Bool = false) : String
+                 checksums : Bool = false,
+                 delete_files_check : Int32 = 1800) : String
     <<-YAML
       colorize_logs: false
       log_level: "warn"
@@ -196,7 +202,7 @@ module PatchyTest
           - "exe"
         deletion:
           delete_files_after: 168
-          delete_files_check: 1800
+          delete_files_check: #{delete_files_check}
           delete_key_length: #{delete_key_length}
         magic_bytes:
           buffer_size: 131072

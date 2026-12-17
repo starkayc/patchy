@@ -40,7 +40,7 @@ module Routes::Upload
       @delete_key = fileinfo.delete_key
       @delete_link = "#{scheme}://#{host}/-/delete?key=#{fileinfo.delete_key}"
       @uploaded_at = fileinfo.uploaded_at
-      @expires_at = fileinfo.uploaded_at + (CONFIG.uploads.deletion.delete_files_after.to_i64 * 3600)
+      @expires_at = CONFIG.uploads.deletion.delete_files_check <= 0 ? 0_i64 : fileinfo.uploaded_at + (CONFIG.uploads.deletion.delete_files_after.to_i64 * 3600)
 
       post_process(user_settings)
     end

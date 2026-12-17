@@ -43,7 +43,7 @@ module Jobs
   end
 
   def kemal : Fiber?
-    Kemal.config.add_handler BakedFileHandler::BakedFileHandler.new(BakedFiles::PublicAssets)
+    Kemal.config.add_handler BakedFileHandler::BakedFileHandler.new(BakedFiles::PublicAssets, cache_control: "max-age=300")
     if CONFIG.cors.enabled
       Kemal.config.add_handler Handlers::Options::CORSHeaders.new
     end

@@ -1,21 +1,33 @@
-/* @license magnet:?xt=urn:btih:0b31508aeb0634b347b8270c7bee4d411b5d4109&dn=agpl-3.0.txt AGPL-3.0 */
 import UploadHistory from "./history.js";
+import { copyWithLabel } from "./clipboard.js";
+import { deleteUpload } from "./deleteUpload.js";
 import { translate } from "./translations.js";
+import { createQueue } from "./uploadQueue.js";
 
 window.addEventListener("DOMContentLoaded", () => {
   const dropArea = document.getElementById("drop-area");
   const fileInput = document.getElementById("file");
   const uploadStatus = document.getElementById("upload-status-container");
   const history = new UploadHistory();
+  const uploadQueue = createQueue(3, uploadFile);
 
-  // i18n
-  const translate_uploadText = translate("js_upload_text");
+  const showUploadSpeed = Boolean(dropArea?.hasAttribute("data-show-upload-speed"));
+  const sizeLimitLabel = dropArea?.dataset.sizeLimit || "";
+  const sizeLimitBytes = Number(dropArea?.dataset.sizeLimitBytes || 0);
+  const multipartOverheadBytes = 1024;
+
   const translate_uploadClientError = translate("js_upload_client_error");
   const translate_uploadServerError = translate("js_upload_server_error");
   const translate_uploadUnknownError = translate("js_upload_unknown_error");
   const translate_DeleteError = translate("js_history_delete_error");
+  const translate_DeleteError404 = translate("js_history_delete_error_404");
+  const translate_DeleteErrorStatusCode = translate(
+    "js_history_delete_error_status_code",
+  );
+  const translate_DeleteErrorUnknown = translate(
+    "js_history_delete_error_unknown",
+  );
   const translate_DeleteSuccess = translate("js_history_delete_success");
-  const translate_DeletingFile = translate("js_history_delete_deleting_file");
   const translate_LinkCopied = translate("js_generic_link_copied_to_clipboard");
   const translate_buttonDelete = translate("js_btn_delete");
   const translate_buttonCopy = translate("js_btn_copy");
@@ -25,20 +37,37 @@ window.addEventListener("DOMContentLoaded", () => {
   const translate_speed = translate("js_speed");
   const translate_speedUnit = translate("js_speed_unit");
 
-  const dropAreaText = document.createElement("p");
-  dropAreaText.textContent = translate_uploadText;
-  dropAreaText.className = "drop-area-text";
-  dropArea?.appendChild(dropAreaText);
   fileInput?.setAttribute("multiple", "");
 
-  const sizeLimit = dropArea?.dataset.sizeLimit;
-  if (sizeLimit) {
-    const dropAreaSub = document.createElement("p");
-    dropAreaSub.textContent = `Max file size: ${sizeLimit}`;
-    dropAreaSub.className = "drop-area-limit";
-    dropArea?.appendChild(dropAreaSub);
+  if (dropArea) {
+    dropArea.setAttribute("role", "button");
+    dropArea.setAttribute("tabindex", "0");
+    dropArea.setAttribute("aria-labelledby", "drop-area-text");
+    dropArea.addEventListener("click", () => fileInput?.click());
+    dropArea.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        fileInput?.click();
+      }
+    });
   }
-  dropArea?.addEventListener("click", () => fileInput?.click());
+
+  let dragDepth = 0;
+  window.addEventListener("dragenter", (e) => {
+    if (!e.dataTransfer?.types?.includes("Files")) return;
+    dragDepth++;
+    dropArea?.classList.add("is-dragging");
+  });
+  window.addEventListener("dragleave", () => {
+    if (--dragDepth <= 0) {
+      dragDepth = 0;
+      dropArea?.classList.remove("is-dragging");
+    }
+  });
+  window.addEventListener("drop", () => {
+    dragDepth = 0;
+    dropArea?.classList.remove("is-dragging");
+  });
 
   fileInput?.addEventListener(
     "change",
@@ -69,31 +98,36 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function handlePaste(e) {
-    const items = e.clipboardData.items;
+    const items = e.clipboardData?.items ?? [];
     for (let i = 0; i < items.length; i++) {
       const item = items[i];
       if (item.kind === "file") {
         const file = item.getAsFile();
-        handleFiles([file]);
+        if (file) handleFiles([file]);
       }
     }
   }
 
   function handleFiles(files) {
-    if (files.length > 0) {
-      for (const file of files) {
-        uploadFile(file);
-      }
+    for (const file of files) {
+      uploadQueue.push(file);
     }
   }
 
-  function uploadFile(file) {
+  function uploadFile(file, onDone) {
     const url = "/-/upload";
     const xhr = new XMLHttpRequest();
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      onDone?.();
+    };
+    xhr.onabort = finish;
 
     const uploadContainer = document.createElement("div");
     const statusLink = document.createElement("div");
-    const uploadText = document.createElement("a");
+    const uploadText = document.createElement("span");
     const percentText = document.createElement("span");
     const speedText = document.createElement("span");
     const rightButtons = document.createElement("div");
@@ -103,9 +137,8 @@ window.addEventListener("DOMContentLoaded", () => {
     const cancelUploadButton = document.createElement("button");
 
     uploadContainer.className = "upload-status";
-    uploadContainer.id = "upload-status";
-    rightButtons.className = "buttons-container right-buttons";
-    leftButtons.className = "buttons-container left-buttons";
+    rightButtons.className = "buttons-container";
+    leftButtons.className = "buttons-container";
     rightButtons.appendChild(copyButton);
     rightButtons.appendChild(cancelUploadButton);
     leftButtons.appendChild(deleteButton);
@@ -117,22 +150,30 @@ window.addEventListener("DOMContentLoaded", () => {
     uploadContainer.appendChild(rightButtons);
     uploadStatus?.appendChild(uploadContainer);
 
-    percentText.innerHTML = "0%";
+    percentText.textContent = "0%";
     uploadText.className = "percent";
     speedText.className = "speed";
     speedText.style.marginLeft = "6px";
     speedText.style.display = "none";
     statusLink.className = "status";
+    statusLink.setAttribute("aria-live", "polite");
     copyButton.className = "button copy-button";
-    copyButton.innerHTML = translate_buttonCopy;
+    copyButton.textContent = translate_buttonCopy;
     deleteButton.className = "button delete-button";
-    deleteButton.innerHTML = translate_buttonDelete;
+    deleteButton.textContent = translate_buttonDelete;
     cancelUploadButton.className = "button cancel-upload-button";
-    cancelUploadButton.innerHTML = translate_buttonCancelUpload;
+    cancelUploadButton.textContent = translate_buttonCancelUpload;
     copyButton.style.display = "none";
     deleteButton.style.display = "none";
     cancelUploadButton.style.display = "none";
     leftButtons.style.display = "none";
+
+    if (sizeLimitBytes && file.size + multipartOverheadBytes > sizeLimitBytes) {
+      uploadText.style.display = "none";
+      statusLink.textContent = `${translate_uploadClientError} (${sizeLimitLabel})`;
+      finish();
+      return;
+    }
 
     let lastLoadTime = 0;
     let lastLoaded = 0;
@@ -165,15 +206,19 @@ window.addEventListener("DOMContentLoaded", () => {
 
     xhr.upload.addEventListener("loadstart", (_) => {
       cancelUploadButton.style.display = "inline";
-      statusLink.innerHTML = `<a>${translate_status_uploading}</a>`;
-      speedText.style.display = "inline";
+      statusLink.textContent = translate_status_uploading;
+      if (showUploadSpeed) {
+        speedText.style.display = "inline";
+      }
       cancelUploadButton.addEventListener(
         "click",
         () => {
           xhr.abort();
-          statusLink.innerHTML = `<a>${translate_status_cancelled}</a>`;
-          percentText.innerHTML = "-";
+          cancelUploadButton.style.display = "none";
+          statusLink.textContent = translate_status_cancelled;
+          percentText.textContent = "-";
           speedText.style.display = "none";
+          finish();
         },
         { once: true },
       );
@@ -182,14 +227,14 @@ window.addEventListener("DOMContentLoaded", () => {
     xhr.upload.addEventListener("progress", (e) => {
       if (e.lengthComputable) {
         const percentComplete = Math.round((e.loaded / e.total) * 100);
-        percentText.innerHTML = `${percentComplete}%`;
+        percentText.textContent = `${percentComplete}%`;
 
         const now = performance.now();
         const elapsed = (now - lastLoadTime) / 1000;
         if (lastLoadTime > 0 && elapsed > 0.25) {
           const bytesPerSecond = (e.loaded - lastLoaded) / elapsed;
           const speed = formatSpeed(bytesPerSecond);
-          if (speed) {
+          if (showUploadSpeed && speed) {
             speedText.textContent = `${translate_speed} ${speed}`;
           }
           lastLoadTime = now;
@@ -205,83 +250,113 @@ window.addEventListener("DOMContentLoaded", () => {
       console.error("Error:", xhr.status, xhr.statusText, xhr.responseText);
       statusLink.textContent = translate_uploadUnknownError;
       cancelUploadButton.style.display = "none";
-      percentText.innerHTML = "-";
+      percentText.textContent = "-";
       speedText.style.display = "none";
+      finish();
     };
 
     xhr.onload = () => {
       let deleteKey;
       cancelUploadButton.style.display = "none";
       if (xhr.status === 200) {
+        const response = xhr.responseText;
         try {
-          const response = xhr.responseText;
           const parsedResponse = JSON.parse(response);
           const fileLink = parsedResponse.link;
           const deleteLink = parsedResponse.deleteLink;
           deleteKey = parsedResponse.deleteKey;
-          statusLink.innerHTML = `<a href="${fileLink}" target="_blank">${fileLink}</a>`;
+          const link = document.createElement("a");
+          link.href = fileLink;
+          link.textContent = fileLink;
+          link.target = "_blank";
+          link.rel = "noopener";
+          statusLink.replaceChildren(link);
           copyButton.style.display = "";
-          deleteButton.style.display = "";
-          leftButtons.style.display = "";
           uploadText.style.display = "none";
-          copyButton.onclick = () => copyToClipboard(fileLink, copyButton);
-          deleteButton.onclick = () =>
-            deleteFile(deleteLink, deleteKey, statusLink);
-          history.add(response);
+          copyButton.onclick = () =>
+            copyWithLabel(copyButton, fileLink, translate_LinkCopied, 2000);
+          if (deleteKey) {
+            deleteButton.style.display = "";
+            leftButtons.style.display = "";
+            deleteButton.onclick = () =>
+              deleteFile(deleteLink, deleteKey, statusLink, deleteButton);
+          }
         } catch (_) {
           statusLink.textContent = translate_uploadUnknownError;
           cancelUploadButton.style.display = "none";
-          percentText.innerHTML = "-";
+          percentText.textContent = "-";
           speedText.style.display = "none";
+          finish();
+          return;
         }
+        history.add(response);
       } else if (xhr.status >= 400 && xhr.status < 500) {
         statusLink.textContent = translate_uploadClientError;
         cancelUploadButton.style.display = "none";
+        percentText.textContent = "-";
+        speedText.style.display = "none";
       } else {
         statusLink.textContent = translate_uploadServerError;
         cancelUploadButton.style.display = "none";
+        percentText.textContent = "-";
+        speedText.style.display = "none";
       }
+      finish();
     };
 
-    // Send file
     const formData = new FormData();
     formData.append("file", file);
     xhr.open("POST", url, true);
     xhr.send(formData);
   }
 
-  function deleteFile(deleteLink, deleteKey, statusLink) {
-    const url = deleteLink;
-    const xhr = new XMLHttpRequest();
+  function hideRowButtons(deleteButton) {
+    const row = deleteButton?.closest(".upload-status");
+    if (!row) return;
+    row.querySelectorAll(".buttons-container").forEach((el) => {
+      el.style.display = "none";
+    });
+  }
 
-    xhr.onerror = () => {
-      console.error(
-        "Error deleting file:",
-        xhr.status,
-        xhr.statusText,
-        xhr.responseText,
-      );
-      statusLink.textContent = translate_DeleteError;
+  function deleteFile(deleteLink, deleteKey, statusLink, deleteButton) {
+    deleteButton.disabled = true;
+    const enableButton = () => {
+      deleteButton.disabled = false;
     };
-
-    xhr.onload = () => {
-      if (xhr.status === 200) {
+    deleteUpload(deleteLink, {
+      onSuccess() {
         statusLink.textContent = translate_DeleteSuccess;
         history.delete(deleteKey);
-      }
-    };
-
-    xhr.open("GET", url, true);
-    xhr.send();
+        hideRowButtons(deleteButton);
+      },
+      onNotFound() {
+        statusLink.textContent = translate_DeleteError404;
+        history.delete(deleteKey);
+        hideRowButtons(deleteButton);
+      },
+      onClientError(xhr) {
+        statusLink.textContent = `${translate_DeleteErrorStatusCode}: ${xhr.status}`;
+        enableButton();
+      },
+      onServerError() {
+        statusLink.textContent = translate_DeleteErrorUnknown;
+        enableButton();
+      },
+      onNetworkError(xhr) {
+        console.error(
+          "Error deleting file:",
+          xhr.status,
+          xhr.statusText,
+          xhr.responseText,
+        );
+        statusLink.textContent = translate_DeleteError;
+        enableButton();
+      },
+    });
   }
 
-  function copyToClipboard(text, copyButton) {
-    navigator.clipboard.writeText(text);
-    const prevState = copyButton.innerHTML;
-    copyButton.innerHTML = translate_LinkCopied;
-    setTimeout(() => {
-      copyButton.innerHTML = prevState;
-    }, 2000);
+  const nojsForm = document.getElementById("nojs-form");
+  if (nojsForm) {
+    nojsForm.style.display = "none";
   }
 });
-/* @license-end */

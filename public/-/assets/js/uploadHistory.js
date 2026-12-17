@@ -1,13 +1,18 @@
-/* @license magnet:?xt=urn:btih:0b31508aeb0634b347b8270c7bee4d411b5d4109&dn=agpl-3.0.txt AGPL-3.0 */
 import UploadHistory from "./history.js";
+import { deleteUpload } from "./deleteUpload.js";
 import { translate } from "./translations.js";
 
 window.addEventListener("DOMContentLoaded", () => {
   const CONFIGElement = document.getElementById("patchy-config");
   let CONFIG;
   if (CONFIGElement) {
-    CONFIG = JSON.parse(CONFIGElement.textContent);
+    try {
+      CONFIG = JSON.parse(CONFIGElement.textContent);
+    } catch (_) {
+      CONFIG = {};
+    }
   }
+  CONFIG = CONFIG || {};
 
   const fileHistoryContainer = document.getElementById("file-history");
   if (fileHistoryContainer == null) {
@@ -16,7 +21,6 @@ window.addEventListener("DOMContentLoaded", () => {
   const history = new UploadHistory();
   const currentTime = Math.ceil(Date.now() / 1000);
 
-  // i18n
   const translate_Filename = translate("js_history_filename");
   const translate_Link = translate("js_history_link");
   const translate_Empty = translate("js_history_empty");
@@ -28,7 +32,6 @@ window.addEventListener("DOMContentLoaded", () => {
   const translate_DeleteErrorServerDown = translate(
     "js_history_delete_error_server_down",
   );
-  const translate_DeleteError = translate("js_history_delete_error");
   const translate_DeleteErrorStatusCode = translate(
     "js_history_delete_error_status_code",
   );
@@ -41,76 +44,87 @@ window.addEventListener("DOMContentLoaded", () => {
   );
   const translate_buttonDelete = translate("js_btn_delete");
 
-  // To delete the message pointing that the history feature is not available
-  // without JavaScript
-  fileHistoryContainer.innerHTML = "";
+  const historyList = [...history.list()];
+  const renderedContainer = document.createDocumentFragment();
+  let renderedCount = 0;
 
-  const historyList = history.list();
-
-  if (historyList.length <= 0) {
-    fileHistoryContainer.innerHTML = `<a>${translate_Empty}</a>`;
+  function showEmptyState() {
+    const empty = document.createElement("span");
+    empty.textContent = translate_Empty;
+    fileHistoryContainer.replaceChildren(empty);
   }
 
-  historyList.forEach((v) => {
-    const fileinfo = JSON.parse(v);
+  function renderEntry(raw) {
+    let fileinfo;
+    try {
+      fileinfo = JSON.parse(raw);
+    } catch (_) {
+      history.removeEntry(raw);
+      return false;
+    }
+    if (!fileinfo || typeof fileinfo !== "object") {
+      history.removeEntry(raw);
+      return false;
+    }
+
     const expiresAt = fileinfo.expiresAt;
     const uploadedAt = fileinfo.uploadedAt;
 
     if (expiresAt) {
       if (expiresAt < currentTime) {
-        history.delete(fileinfo.deleteKey);
-        return;
+        history.removeEntry(raw);
+        return false;
       }
     }
 
     const fileinfoContainer = document.createElement("div");
     fileinfoContainer.className = "file-info";
-    fileinfoContainer.id = fileinfo.id;
 
     const fileinfobox = document.createElement("div");
     fileinfobox.className = "file-info-box";
 
     const linkContainer = document.createElement("span");
-    const linkText = document.createElement("a");
+    const linkText = document.createElement("span");
     linkText.textContent = `${translate_Link}: `;
     const link = document.createElement("a");
     link.href = fileinfo.link;
     link.textContent = fileinfo.link;
     link.target = "_blank";
+    link.rel = "noopener";
     linkContainer.appendChild(linkText);
     linkContainer.appendChild(link);
 
     const directLinkContainer = document.createElement("span");
-    const directLinkText = document.createElement("a");
+    const directLinkText = document.createElement("span");
     directLinkText.textContent = `${translate_DirectLink}: `;
     const directLink = document.createElement("a");
     directLink.href = fileinfo.directLink;
     directLink.textContent = fileinfo.directLink;
     directLink.target = "_blank";
+    directLink.rel = "noopener";
     directLinkContainer.appendChild(directLinkText);
     directLinkContainer.appendChild(directLink);
 
-    const id = document.createElement("a");
+    const id = document.createElement("span");
     id.textContent = `ID: ${fileinfo.id}`;
 
-    const filename = document.createElement("a");
+    const filename = document.createElement("span");
     filename.textContent = `${translate_Filename}: ${fileinfo.name}`;
 
     fileinfobox.appendChild(linkContainer);
     fileinfobox.appendChild(directLinkContainer);
-    // fileinfobox.appendChild(deleteLinkContainer);
     fileinfobox.appendChild(id);
     fileinfobox.appendChild(filename);
 
     if (uploadedAt) {
-      const uploadedAtElement = document.createElement("a");
+      const uploadedAtElement = document.createElement("span");
       const uploadedAtDate = new Date(fileinfo.uploadedAt * 1000);
       uploadedAtElement.textContent = `${translate_uploadedAt}: ${uploadedAtDate.toLocaleString()}`;
       fileinfobox.appendChild(uploadedAtElement);
     }
 
     if (expiresAt) {
-      const expiresAtElement = document.createElement("a");
+      const expiresAtElement = document.createElement("span");
       const expiresAtDate = new Date(expiresAt * 1000);
       expiresAtElement.textContent = `${translate_expiresAt}: ${expiresAtDate.toLocaleString()}`;
       fileinfobox.appendChild(expiresAtElement);
@@ -119,61 +133,85 @@ window.addEventListener("DOMContentLoaded", () => {
     if (CONFIG.thumbnailsEnabled && fileinfo.thumbnailLink) {
       const img = document.createElement("img");
       img.className = "img";
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.alt = `${translate_Filename}: ${fileinfo.name}`;
       img.src = fileinfo.thumbnailLink;
 
       fileinfoContainer.appendChild(img);
     }
 
-    const buttons = document.createElement("div");
-    const deleteButton = document.createElement("button");
-    buttons.appendChild(deleteButton);
-    deleteButton.className = "button delete-button";
-    deleteButton.innerHTML = translate_buttonDelete;
-    deleteButton.style.display = "none";
-    deleteButton.style.display = "inline";
-    deleteButton.onclick = () => {
-      const xhr = new XMLHttpRequest();
+    fileinfoContainer.appendChild(fileinfobox);
 
-      const boxToRemove = document.getElementById(fileinfo.id);
-      const removeText = document.createElement("a");
-      removeText.textContent = translate_DeletingFile;
-      if (boxToRemove) {
-        boxToRemove.innerHTML = "";
-        boxToRemove.appendChild(removeText);
-      } else {
-        console.error(`no element with id '${boxToRemove}' exists`);
+    if (fileinfo.deleteKey) {
+      const buttons = document.createElement("div");
+      const deleteButton = document.createElement("button");
+      const deleteStatus = document.createElement("span");
+      deleteStatus.className = "delete-status";
+      deleteStatus.setAttribute("aria-live", "polite");
+      buttons.appendChild(deleteButton);
+      buttons.appendChild(deleteStatus);
+      deleteButton.className = "button delete-button";
+      deleteButton.textContent = translate_buttonDelete;
+
+      function restore(message) {
+        deleteStatus.textContent = message;
+        deleteButton.disabled = false;
+        deleteButton.textContent = translate_buttonDelete;
       }
 
-      xhr.onerror = () => {
-        console.error("Error:", xhr.status, xhr.statusText, xhr.responseText);
-        removeText.textContent = translate_DeleteErrorServerDown;
-      };
+      function removeCard(message) {
+        deleteButton.remove();
+        deleteStatus.textContent = message;
+        fileinfoContainer.tabIndex = -1;
+        fileinfoContainer.focus({ preventScroll: true });
+      }
 
-      xhr.onload = () => {
-        if (xhr.status === 200) {
-          try {
-            removeText.textContent = translate_DeleteSuccess;
+      deleteButton.onclick = () => {
+        deleteButton.disabled = true;
+        deleteButton.textContent = translate_DeletingFile;
+        deleteStatus.textContent = "";
+
+        deleteUpload(fileinfo.deleteLink, {
+          onSuccess() {
             history.delete(fileinfo.deleteKey);
-          } catch (_) {
-            removeText.textContent = translate_DeleteError;
-          }
-        } else if (xhr.status === 404) {
-          removeText.textContent = `${translate_DeleteError404}, ${translate_DeleteFromHistory}`;
-          history.delete(fileinfo.deleteKey);
-        } else if (xhr.status >= 400 && xhr.status < 500) {
-          removeText.textContent = `${translate_DeleteErrorStatusCode}: ${xhr.status}`;
-        } else {
-          removeText.textContent = translate_DeleteErrorUnknown;
-        }
+            removeCard(translate_DeleteSuccess);
+          },
+          onNotFound() {
+            history.delete(fileinfo.deleteKey);
+            removeCard(
+              `${translate_DeleteError404}, ${translate_DeleteFromHistory}`,
+            );
+          },
+          onClientError(xhr) {
+            restore(`${translate_DeleteErrorStatusCode}: ${xhr.status}`);
+          },
+          onServerError() {
+            restore(translate_DeleteErrorUnknown);
+          },
+          onNetworkError(xhr) {
+            console.error("Error:", xhr.status, xhr.statusText, xhr.responseText);
+            restore(translate_DeleteErrorServerDown);
+          },
+        });
       };
 
-      xhr.open("GET", fileinfo.deleteLink, false);
-      xhr.send();
-    };
+      fileinfoContainer.appendChild(buttons);
+    }
 
-    fileinfoContainer.appendChild(fileinfobox);
-    fileinfoContainer.appendChild(buttons);
-    fileHistoryContainer?.appendChild(fileinfoContainer);
-  });
+    renderedContainer.appendChild(fileinfoContainer);
+    return true;
+  }
+
+  for (const raw of historyList) {
+    if (renderEntry(raw)) {
+      renderedCount += 1;
+    }
+  }
+
+  if (renderedCount === 0) {
+    showEmptyState();
+  } else {
+    fileHistoryContainer.replaceChildren(renderedContainer);
+  }
 });
-/* @license-end */

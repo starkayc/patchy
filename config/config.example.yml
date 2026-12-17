@@ -189,6 +189,7 @@ views:
       enabled: true
       show_uploader_configs: true
       show_upload_history: true
+      show_settings: true
       show_admin: false
       show_login: false
   show_file:
@@ -221,9 +222,3 @@ advanced:
   gc:
     enabled: true
     interval: 10
-
-# Last.fm integration for fetching album art on the audio player.
-# Get a free API key at https://www.last.fm/api/account/create
-# lastfm:
-#   enabled: false
-#   api_key: ""
