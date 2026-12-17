@@ -3,7 +3,7 @@
 %>
 
 <% content_for "head" do %>
-<title> <%= host %> - <%= title %></title>
+<title> <%= HTML.escape(host) %> - <%= title %></title>
 <script type="module" src="/-/assets/<%= JS_PATH %>/uploadHistory.js?v=<%= ASSET_COMMIT %>"></script>
 <script id="patchy-config" type="application/json">
 <%=
@@ -21,7 +21,6 @@
 <%= I18n.translate_js(locale, "js_history_delete_deleting_file") %>
 <%= I18n.translate_js(locale, "js_history_delete_success") %>
 <%= I18n.translate_js(locale, "js_history_delete_error_server_down") %>
-<%= I18n.translate_js(locale, "js_history_delete_error") %>
 <%= I18n.translate_js(locale, "js_history_delete_error_status_code") %>
 <%= I18n.translate_js(locale, "js_history_delete_error_unknown") %>
 <%= I18n.translate_js(locale, "js_history_delete_error_404") %>
@@ -29,14 +28,14 @@
 <%= I18n.translate_js(locale, "js_btn_delete") %>
 <% end %>
 
-<div class="container">
+<main class="container">
   <a href='/'><%= I18n.translate(locale, "go_back") %></a>
   <hr>
-  <h2><%= title %></h2>
+  <h1 class="page-title"><%= title %></h1>
   <div id="file-history" class="file-history"></div>
   <noscript>
     <div class="file-history">
       <p><%= I18n.translate(locale, "file_history_unavailable") %></p>
     </div>
   </noscript>
-</div>
+</main>

@@ -1,12 +1,12 @@
 <% content_for "head" do %>
-<title> <%= host %> - <%= I18n.translate(locale, "admin_panel") %></title>
+<title> <%= HTML.escape(host) %> - <%= I18n.translate(locale, "admin_panel") %></title>
 <% end %>
 
-<div class="container">
+<main class="container">
   <a href='/'><%= I18n.translate(locale, "go_back") %></a>
   <hr>
-  <h2>Admin panel</h2>
+  <h1 class="page-title"><%= I18n.translate(locale, "admin_panel") %></h1>
     <p>
-      Work in progress admin panel
+      <%= I18n.translate(locale, "admin_wip") %>
     </p>
-</div>
+</main>

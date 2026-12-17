@@ -1,12 +1,12 @@
 <% content_for "head" do %>
-<title> <%= host %> - <%= I18n.translate(locale, "report_abuse") %></title>
+<title> <%= HTML.escape(host) %> - <%= I18n.translate(locale, "report_abuse") %></title>
 <% end %>
 
-<div class="container">
+<main class="container">
   <a href='/'><%= I18n.translate(locale, "go_back") %></a>
   <hr>
-  <h2>Report abuse</h2>
+  <h1 class="page-title"><%= I18n.translate(locale, "report_abuse") %></h1>
     <p>
-      Work in progress abuse form
+      <%= I18n.translate(locale, "reportabuse_wip") %>
     </p>
-</div>
+</main>
