@@ -3,6 +3,8 @@ require "../../ext/kemal_send_file_raw"
 module Routes::Retrieve
   extend self
 
+  INLINE_BLOCKED_EXTENSIONS = [".html", ".htm", ".shtml", ".xhtml", ".xht", ".svg", ".svgz", ".mhtml", ".mht"]
+
   # /-/file/:filename
   def retrieve_file(env : HTTP::Server::Context) : Nil
     if_none_match = Headers.if_none_match
@@ -27,8 +29,7 @@ module Routes::Retrieve
 
     cache_control_max_age = (fileinfo.uploaded_at + CONFIG.uploads.deletion.delete_files_after.to_i64 * 3600) - Time.utc.to_unix
 
-    # Download the HTML file contents instead of rendering it on the browser
-    if fileinfo.extension != ".html"
+    if !INLINE_BLOCKED_EXTENSIONS.includes?(fileinfo.extension.downcase)
       env.response.headers["Content-Disposition"] = "inline; filename*=UTF-8''#{fileinfo.original_filename}"
     else
       env.response.headers["Content-Disposition"] = "attachment; filename*=UTF-8''#{fileinfo.original_filename}"

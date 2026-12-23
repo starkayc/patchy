@@ -37,7 +37,8 @@ module Routes::Views
     begin
       fileinfo = Database::Files.select(filename)
       if fileinfo.nil?
-        return templated "show_file_not_exist"
+        env.response.status_code = 404
+        return
       end
     rescue ex
       Log.debug &.emit("error when retrieving file '#{filename}'", error: ex.message)
@@ -57,6 +58,13 @@ module Routes::Views
                end
 
     templated "show_file"
+  end
+
+  def not_found(env : HTTP::Server::Context) : String
+    locale = Headers.locale
+    host = env.get?("host").as?(String) || "patchy"
+
+    templated "show_file_not_exist"
   end
 
   def uploader_configs(env : HTTP::Server::Context) : String
@@ -88,6 +96,13 @@ module Routes::Views
     host = Headers.host
     scheme = Headers.scheme
 
+    file_link = env.params.query["file"]?.try do |file|
+      "#{scheme}://#{host}/#{file}" if file.matches?(/\A[\w-]+\z/)
+    end
+    subject = "#{I18n.translate(locale, "report_abuse")} - #{host}"
+    mailto = "mailto:#{CONFIG.abuse_email}?subject=#{URI.encode_path_segment(subject)}"
+    mailto += "&body=#{URI.encode_path_segment(file_link)}" if file_link
+
     templated "reportabuse"
   end
 
@@ -104,6 +119,7 @@ module Routes::Views
     host = Headers.host
     scheme = Headers.scheme
     user_settings = Headers.user_settings
+    saved = env.params.query.has_key?("saved")
 
     templated "settings"
   end

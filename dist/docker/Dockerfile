@@ -10,20 +10,24 @@ COPY ./shard.lock ./shard.lock
 RUN shards install --production
 
 COPY ./src/ ./src/
-# TODO: .git folder is required for building – this is destructive.
-# See definition of CURRENT_BRANCH, CURRENT_COMMIT and CURRENT_VERSION.
-COPY ./.git/ ./.git/
 
 # Copy public folder to image
 COPY ./public/ ./public/
 COPY ./locales/ ./locales/
 
-RUN esbuild "./public/-/assets/js/*" --color=false --sourcemap --minify --outdir="./public/-/assets/js-m"
+RUN esbuild "./public/-/assets/js/*" --bundle --format=esm --color=false --sourcemap --minify --outdir="./public/-/assets/js-m"
 
-# Passed from CI so the Crystal compile-time macro gets the real branch name
-# even when the checkout is in detached HEAD state (e.g. GitHub Actions).
+# Passed from CI so the Crystal compile-time macros get the real branch, commit
+# and date even when the checkout is in detached HEAD state (e.g. Actions).
+# Nothing in the build needs .git, so it is never copied into the context.
 ARG CURRENT_BRANCH
-ENV CURRENT_BRANCH=${CURRENT_BRANCH}
+ARG CURRENT_COMMIT
+ARG CURRENT_VERSION
+ARG ASSET_COMMIT
+ENV CURRENT_BRANCH=${CURRENT_BRANCH} \
+    CURRENT_COMMIT=${CURRENT_COMMIT} \
+    CURRENT_VERSION=${CURRENT_VERSION} \
+    ASSET_COMMIT=${ASSET_COMMIT}
 
 ARG RELEASE
 RUN --mount=type=cache,target=/root/.cache/crystal if [[ "${RELEASE}" == 1 ]] ; then \
@@ -35,7 +39,7 @@ RUN --mount=type=cache,target=/root/.cache/crystal if [[ "${RELEASE}" == 1 ]] ; 
   --static --warnings all -s -p -t -Dpatchy_minified_js; \
   fi
 
-FROM git.nadeko.net/fijxu/alpine-stripped-ffmpeg:3.24-ffmpeg-9.0.2
+FROM git.nadeko.net/fijxu/alpine-stripped-ffmpeg:3.24-ffmpeg-9.0.2@sha256:492c8800233fc567fdaa737bd965295219d23e04e8ea569596826812c5deab8f
 # shared-mime-info is required so Crystal is able to guess the mime types
 # of uploaded/retrieved files using the file `/etc/mime.types` provided
 # by that package.

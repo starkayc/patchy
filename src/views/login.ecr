@@ -1,12 +1,12 @@
 <% content_for "head" do %>
-<title> <%= host %> - <%= I18n.translate(locale, "Login") %></title>
+<title> <%= HTML.escape(host) %> - <%= I18n.translate(locale, "Login") %></title>
 <% end %>
 
-<div class="container">
-  <a href='/'><%= I18n.translate(locale, "go_back") %></a>
+<main class="container">
+  <a href='/'>← <%= I18n.translate(locale, "go_back") %></a>
   <hr>
-  <h2>Login</h2>
+  <h1 class="page-title"><%= I18n.translate(locale, "Login") %></h1>
     <p>
-      Work in progress login for authenticated media
+      <%= I18n.translate(locale, "login_wip") %>
     </p>
-</div>
+</main>

@@ -1,75 +1,67 @@
 <%
   title = I18n.translate(locale, "uploader_configs")
+  upload_url_ = HTML.escape("#{scheme}://#{host}/-/upload")
 %>
 
 <% content_for "head" do %>
-<title> <%= host %> - <%= title %></title>
-<script>
-function copyValue(btn, value) {
-  navigator.clipboard.writeText(value).then(() => {
-    const orig = btn.textContent;
-    btn.textContent = 'Copied!';
-    setTimeout(() => btn.textContent = orig, 1500);
-  });
-}
-</script>
+<title> <%= HTML.escape(host) %> - <%= title %></title>
+<%= I18n.translate_js(locale, "js_copied") %>
+<script type="module" src="/-/assets/<%= JS_PATH %>/uploaderConfigs.js?v=<%= ASSET_COMMIT %>"></script>
 <% end %>
 
-<div class="container">
+<main class="container">
   <a href='/'>← <%= I18n.translate(locale, "go_back") %></a>
   <hr>
-  <h2 class="configs-title"><%= title %></h2>
+  <h1 class="page-title configs-title"><%= title %></h1>
 
   <div class="config-cards">
 
-    <!-- Chatterino -->
     <div class="config-card">
       <div class="config-card-header">
         <span class="config-card-name">Chatterino</span>
-        <span class="config-card-badge">Image uploader</span>
+        <span class="config-card-badge"><%= I18n.translate(locale, "config_badge_image") %></span>
       </div>
       <p class="config-card-desc"><%= I18n.translate(locale, "uploader_configs_chatterino_text") %></p>
       <div class="config-fields">
         <div class="config-field">
-          <span class="config-field-label">Request URL</span>
+          <span class="config-field-label"><%= I18n.translate(locale, "config_request_url") %></span>
           <div class="config-field-value">
-            <code><%= scheme %>://<%= host %>/-/upload</code>
-            <button class="button copy-button" onclick="copyValue(this, '<%= scheme %>://<%= host %>/-/upload')">Copy</button>
+            <code><%= upload_url_ %></code>
+            <button type="button" class="button copy-button" data-copy-value="<%= upload_url_ %>"><%= I18n.translate(locale, "config_copy") %></button>
           </div>
         </div>
         <div class="config-field">
-          <span class="config-field-label">Form field</span>
+          <span class="config-field-label"><%= I18n.translate(locale, "config_form_field") %></span>
           <div class="config-field-value">
             <code>file</code>
-            <button class="button copy-button" onclick="copyValue(this, 'file')">Copy</button>
+            <button type="button" class="button copy-button" data-copy-value="file"><%= I18n.translate(locale, "config_copy") %></button>
           </div>
         </div>
         <div class="config-field">
-          <span class="config-field-label">Image link</span>
+          <span class="config-field-label"><%= I18n.translate(locale, "config_image_link") %></span>
           <div class="config-field-value">
             <code>{link}</code>
-            <button class="button copy-button" onclick="copyValue(this, '{link}')">Copy</button>
+            <button type="button" class="button copy-button" data-copy-value="{link}"><%= I18n.translate(locale, "config_copy") %></button>
           </div>
         </div>
         <div class="config-field">
-          <span class="config-field-label">Delete link</span>
+          <span class="config-field-label"><%= I18n.translate(locale, "config_delete_link") %></span>
           <div class="config-field-value">
             <code>{deleteLink}</code>
-            <button class="button copy-button" onclick="copyValue(this, '{deleteLink}')">Copy</button>
+            <button type="button" class="button copy-button" data-copy-value="{deleteLink}"><%= I18n.translate(locale, "config_copy") %></button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- ShareX -->
     <div class="config-card">
       <div class="config-card-header">
         <span class="config-card-name">ShareX</span>
-        <span class="config-card-badge">Image &amp; file uploader</span>
+        <span class="config-card-badge"><%= I18n.translate(locale, "config_badge_image_file") %></span>
       </div>
       <p class="config-card-desc"><%= I18n.translate(locale, "uploader_configs_sharex_text") %></p>
-      <a class="config-download-btn" href='./sharex.sxcu' download><%= host || "sharex" %>.sxcu</a>
+      <a class="config-download-btn" href='./sharex.sxcu' download><%= HTML.escape(host) %>.sxcu</a>
     </div>
 
   </div>
-</div>
+</main>

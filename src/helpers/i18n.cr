@@ -87,6 +87,6 @@ module I18n
 
   def translate_js(locale : String?, key : String, translation = nil) : String
     translation ||= translate(locale, key)
-    "<script id=\"_translate-#{key}\" type=\"application/json\">{\"msg\":\"#{translation}\"}</script>"
+    "<script id=\"_translate-#{key}\" type=\"application/json\">{\"msg\":#{translation.to_json}}</script>"
   end
 end

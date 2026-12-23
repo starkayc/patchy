@@ -50,12 +50,12 @@ module Routing
     env.response.headers["Content-Security-Policy"] = {
       "sandbox allow-popups allow-popups-to-escape-sandbox allow-downloads allow-scripts allow-same-origin allow-forms",
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' https://pls.starkayc.moe https://static.cloudflareinsights.com",
-      "img-src 'self' data: https://lastfm.freetls.fastly.net",
+      "script-src 'self' https://static.cloudflareinsights.com",
+      "img-src 'self' data:",
       "media-src 'self' data:",
       "style-src 'self' 'unsafe-inline'",
       "font-src 'self' data:",
-      "connect-src 'self' https://pls.starkayc.moe https://cloudflareinsights.com https://ws.audioscrobbler.com",
+      "connect-src 'self' https://cloudflareinsights.com",
     }.join(";")
 
     if CONFIG.server.no_robots
@@ -102,6 +102,8 @@ module Routing
       end
     end
   end
+
+  error(404) { |env| Routes::Views.not_found(env) }
 
   before_post "/upload" { |env| before_upload(env) }
   before_post "/-/upload" { |env| before_upload(env) }

@@ -9,7 +9,7 @@ ifeq ($(ESBUILD),)
 	crystal build src/$(PROGRAM_NAME).cr -s -p -t --release --error-trace --warnings all
 else
 	@echo "Minifying JS files"
-	esbuild "./public/-/assets/js/*" --color=false --sourcemap --minify --outdir="./public/-/assets/js-m"
+	esbuild "./public/-/assets/js/*" --bundle --format=esm --color=false --sourcemap --minify --outdir="./public/-/assets/js-m"
 	crystal build src/$(PROGRAM_NAME).cr -s -p -t --release --error-trace --warnings all -Dpatchy_minified_js
 endif
 

@@ -23,6 +23,23 @@ describe "GET /-/file/:filename" do
     server.get("/-/file/#{upload["id"].as_s}.jpg", headers: headers).status_code.should eq(304)
   end
 
+  it "forces attachment disposition for html uploads" do
+    upload = JSON.parse(server.upload([{"evil.html", "<html><body>hi</body></html>".to_slice}]).body)
+
+    response = server.get("/-/file/#{upload["id"].as_s}.html")
+
+    response.status_code.should eq(200)
+    response.headers["Content-Disposition"].should contain("attachment")
+  end
+
+  it "serves images inline" do
+    upload = JSON.parse(server.upload([{"empty.jpg", image}]).body)
+
+    response = server.raw_get("/-/file/#{upload["id"].as_s}.jpg")
+
+    response.headers["content-disposition"].should contain("inline")
+  end
+
   it "answers 404 for a file that does not exist" do
     server.raw_get("/-/file/NOPE.jpg").status.should eq(404)
   end

@@ -1,27 +1,31 @@
 <% content_for "head" do %>
-<title> <%= host %> - <%= I18n.translate(locale, "main_title") %></title>
+<title> <%= HTML.escape(host) %> - <%= I18n.translate(locale, "main_title") %></title>
 <script type="module" src="/-/assets/<%= JS_PATH %>/script.js?v=<%= ASSET_COMMIT %>"></script>
-<%= I18n.translate_js(locale, "js_upload_text") %>
 <%= I18n.translate_js(locale, "js_upload_client_error") %>
 <%= I18n.translate_js(locale, "js_upload_server_error") %>
 <%= I18n.translate_js(locale, "js_upload_unknown_error") %>
+<%= I18n.translate_js(locale, "js_upload_network_error") %>
+<%= I18n.translate_js(locale, "js_upload_too_large") %>
+<%= I18n.translate_js(locale, "max_file_size") %>
 <%= I18n.translate_js(locale, "js_generic_link_copied_to_clipboard") %>
 <%= I18n.translate_js(locale, "js_btn_delete") %>
 <%= I18n.translate_js(locale, "js_btn_copy") %>
-<%= I18n.translate_js(locale, "js_generic_delete_key_does_not_exist") %>
-<%= I18n.translate_js(locale, "js_history_delete_success") %>
-<%= I18n.translate_js(locale, "js_history_delete_deleting_file") %>
-<%= I18n.translate_js(locale, "js_history_delete_error") %>
-<%= I18n.translate_js(locale, "js_status_uploading") %>
+<%= I18n.translate_js(locale, "js_btn_retry") %>
 <%= I18n.translate_js(locale, "js_btn_cancel_upload") %>
+<%= I18n.translate_js(locale, "js_history_delete_success") %>
+<%= I18n.translate_js(locale, "js_history_delete_error") %>
+<%= I18n.translate_js(locale, "js_history_delete_error_status_code") %>
+<%= I18n.translate_js(locale, "js_history_delete_error_404") %>
+<%= I18n.translate_js(locale, "js_history_delete_error_unknown") %>
+<%= I18n.translate_js(locale, "js_status_queued") %>
+<%= I18n.translate_js(locale, "js_status_uploading") %>
 <%= I18n.translate_js(locale, "js_status_cancelled") %>
-<%= I18n.translate_js(locale, "js_speed") %>
 <%= I18n.translate_js(locale, "js_speed_unit", Headers.user_settings.speed_unit.to_s) %>
 <% end %>
 
 <div class="container">
-  <% if CONFIG.views.index.navbar.enabled %>
-    <div class="navbar">
+  <% if CONFIG.views.index.navbar.enabled && (CONFIG.views.index.navbar.show_uploader_configs || CONFIG.views.index.navbar.show_upload_history || CONFIG.views.index.navbar.show_settings || CONFIG.views.index.navbar.show_admin || CONFIG.views.index.navbar.show_login) %>
+    <nav class="navbar">
       <% if CONFIG.views.index.navbar.show_uploader_configs %>
       <a href='/-/info/configs'><%= I18n.translate(locale, "uploader_configs") %></a>
       <% end %>
@@ -38,44 +42,53 @@
       <% if CONFIG.views.index.navbar.show_login %>
       <a href='/-/login'><%= I18n.translate(locale, "Login") %></a>
       <% end %>
-    </div>
-    <hr>
+    </nav>
   <% end %>
+  <main class="home">
   <% if CONFIG.views.index.show_title %>
-    <h1><%= host %></h1>
+    <h1><%= HTML.escape(host) %></h1>
   <% end %>
   <% if !(site_info = CONFIG.views.index.site_info).empty? %>
     <p class="site-info"><%= site_info %></p>
   <% end %>
-  <div class="drop-area" id="drop-area"<% if CONFIG.uploads.size_limit > 0 %> data-size-limit="<%= CONFIG.uploads.size_limit %> MiB"<% end %>>
-    <form action="/-/upload?nojs=1" method="post" enctype="multipart/form-data" id="nojs-form">
-      <input name="file" type="file" id="file"/>
-      <input type="submit" value="Upload" id="upload-box">
-    </form>
+  <div class="uploader">
+    <div class="drop-area" id="drop-area"<% if Headers.user_settings.show_upload_speed %> data-show-upload-speed<% end %><% if CONFIG.uploads.size_limit > 0 %> data-size-limit="<%= CONFIG.uploads.size_limit %> MiB" data-size-limit-bytes="<%= CONFIG.uploads.size_limit.to_i64 * 1024 * 1024 %>"<% end %>>
+      <svg class="drop-area-glyph" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M24 30V10"/>
+        <path d="m16 18 8-8 8 8"/>
+        <path d="M9 29v6a3 3 0 0 0 3 3h24a3 3 0 0 0 3-3v-6"/>
+      </svg>
+      <p class="drop-area-text" id="drop-area-text"><%= I18n.translate(locale, "js_upload_text") %></p>
+      <% if CONFIG.uploads.size_limit > 0 %>
+        <p class="drop-area-limit"><%= I18n.translate(locale, "max_file_size") %>: <%= CONFIG.uploads.size_limit %> MiB</p>
+      <% end %>
+      <form action="/-/upload?nojs=1" method="post" enctype="multipart/form-data" id="nojs-form">
+        <input name="file" type="file" id="file"/>
+        <button type="submit" class="upload-button"><%= I18n.translate(locale, "upload_button") %></button>
+      </form>
+    </div>
+    <div id="upload-status-container" class="upload-status-container"></div>
   </div>
-  <script>
-    /* @license magnet:?xt=urn:btih:0b31508aeb0634b347b8270c7bee4d411b5d4109&dn=agpl-3.0.txt AGPL-3.0 */
-    document.getElementById("nojs-form").style.display = "none";
-    /* @license-end */
-  </script>
-  <div id="upload-status-container" class="upload-status-container"></div>
-  <div class="footer">
+  </main>
+  <% if CONFIG.views.index.show_file_count || CONFIG.views.index.show_version || !CONFIG.abuse_email.empty? || !CONFIG.alternative_domains.empty? %>
+  <footer class="footer">
     <% if CONFIG.views.index.show_file_count %>
-      <a><%= I18n.translate(locale, "files_hosted") %>: <%= files_hosted %></a>
+      <span><%= I18n.translate(locale, "files_hosted") %>: <%= files_hosted %></span>
     <% end %>
-    <div class="alternative-domains">
-      <% if !CONFIG.alternative_domains.empty? %>
-        <a><%= I18n.translate(locale, "alternative_domains") %>: </a>
+    <% if !CONFIG.alternative_domains.empty? %>
+      <div class="alternative-domains">
+        <span><%= I18n.translate(locale, "alternative_domains") %>: </span>
         <% CONFIG.alternative_domains.each do | domain | %>
           <a href="https://<%= domain %>"><%= domain %></a>
         <% end %>
-      <% end %>
-    </div>
+      </div>
+    <% end %>
     <% if CONFIG.views.index.show_version %>
       <a href='https://github.com/starkayc/patchy/commit/<%= CURRENT_COMMIT %>'>patchy (<%= CURRENT_COMMIT %> - <%= CURRENT_VERSION %> @ <%= CURRENT_BRANCH %>)</a>
     <% end %>
     <% if !CONFIG.abuse_email.empty? %>
       <a href='mailto:<%= CONFIG.abuse_email %>'><%= I18n.translate(locale, "abuse_email") %></a>
     <% end %>
-  </div>
+  </footer>
+  <% end %>
 </div>

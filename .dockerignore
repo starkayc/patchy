@@ -1,0 +1,8 @@
+# Neither Dockerfile copies anything below, and .git must never be needed:
+# build metadata comes from CURRENT_* build args (see src/patchy.cr).
+.git
+.github
+.forgejo
+.vscode
+docs
+screenshots

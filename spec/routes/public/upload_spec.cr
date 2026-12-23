@@ -20,6 +20,17 @@ describe "POST /upload" do
     server.stored_files.size.should eq(1)
   end
 
+  it "returns expiresAt 0 when file deletion is disabled" do
+    no_delete_server = PatchyTest::Server.new { |port| PatchyTest.config_yml(port: port, delete_files_check: 0) }
+    begin
+      body = JSON.parse(no_delete_server.upload([{"empty.jpg", image}]).body)
+
+      body["expiresAt"].as_i64.should eq(0)
+    ensure
+      no_delete_server.stop
+    end
+  end
+
   it "rejects an empty file" do
     server.upload([{"empty.bin", Bytes.new(0, 0)}]).status_code.should eq(403)
   end

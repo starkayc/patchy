@@ -1,13 +1,13 @@
-<%
-  user_settings = Headers.user_settings
-%>
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<%= HTML.escape((locale.nil? || locale.empty?) ? "en" : locale) %>">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f7f3fc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#140e22" media="(prefers-color-scheme: dark)">
+  <link rel="preload" href="/-/assets/fonts/Fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/-/assets/css/default.css?v=<%= ASSET_COMMIT %>">
   <link rel="icon" type="image/x-icon" href="/-/assets/favicon.ico?v=<%= ASSET_COMMIT %>" />
   <link rel="icon" type="image/png" href="/-/assets/favicon.png?v=<%= ASSET_COMMIT %>" />
@@ -15,7 +15,6 @@
     <meta name="robots" content="none" />
   <% end %>
   <%= yield_content "head" %>
-  <script defer data-domain="xqc.moe,i.xqc.moe,cummies.moe,i.cummies.moe" src="https://pls.starkayc.moe/js/script.js"></script>
   <% if !CONFIG.analytics.cloudflare_token.empty? %>
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "<%= CONFIG.analytics.cloudflare_token %>"}'></script>
   <% end %>
