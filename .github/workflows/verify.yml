@@ -1,0 +1,84 @@
+name: Verify
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit to check, defaults to the one that triggered the run
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: crystallang/crystal:1.22.3-alpine
+    env:
+      CURRENT_BRANCH: ci
+      CURRENT_COMMIT: ci
+      CURRENT_VERSION: ci
+      ASSET_COMMIT: ci
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Install dependencies
+        run: |
+          apk add --no-cache sqlite-dev yaml-dev file-dev file
+          shards install --skip-postinstall --skip-executables
+
+      - name: Check formatting
+        run: crystal tool format --check src spec
+
+      - name: Run specs
+        run: crystal spec --error-trace
+
+  lint-js:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Lint JavaScript
+        run: npx --yes @biomejs/biome@2.6.12 lint --error-on-warnings
+
+  image:
+    name: image (${{ matrix.variant }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: default
+            dockerfile: dist/docker/Dockerfile
+          - variant: rootless
+            dockerfile: dist/docker/Dockerfile.rootless
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          build-args: |
+            CURRENT_BRANCH=ci
+            CURRENT_COMMIT=ci
+            CURRENT_VERSION=ci
+            ASSET_COMMIT=ci
+          tags: patchy:smoke
+          load: true
+
+      - name: Smoke test
+        run: bash .github/scripts/smoke-test.sh patchy:smoke
