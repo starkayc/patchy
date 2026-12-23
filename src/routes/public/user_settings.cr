@@ -29,6 +29,6 @@ module Routes::UserSettings
       return env.redirect "/-/settings"
     end
 
-    env.redirect "/-/settings"
+    env.redirect "/-/settings?saved=1"
   end
 end

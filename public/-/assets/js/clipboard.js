@@ -1,7 +1,7 @@
 const resetTimers = new WeakMap();
 
 export function copyText(text) {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
+  if (navigator.clipboard?.writeText) {
     return navigator.clipboard.writeText(text).then(
       () => true,
       () => legacyCopyText(text),

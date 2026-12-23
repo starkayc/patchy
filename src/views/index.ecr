@@ -4,18 +4,22 @@
 <%= I18n.translate_js(locale, "js_upload_client_error") %>
 <%= I18n.translate_js(locale, "js_upload_server_error") %>
 <%= I18n.translate_js(locale, "js_upload_unknown_error") %>
+<%= I18n.translate_js(locale, "js_upload_network_error") %>
+<%= I18n.translate_js(locale, "js_upload_too_large") %>
+<%= I18n.translate_js(locale, "max_file_size") %>
 <%= I18n.translate_js(locale, "js_generic_link_copied_to_clipboard") %>
 <%= I18n.translate_js(locale, "js_btn_delete") %>
 <%= I18n.translate_js(locale, "js_btn_copy") %>
+<%= I18n.translate_js(locale, "js_btn_retry") %>
+<%= I18n.translate_js(locale, "js_btn_cancel_upload") %>
 <%= I18n.translate_js(locale, "js_history_delete_success") %>
 <%= I18n.translate_js(locale, "js_history_delete_error") %>
 <%= I18n.translate_js(locale, "js_history_delete_error_status_code") %>
 <%= I18n.translate_js(locale, "js_history_delete_error_404") %>
 <%= I18n.translate_js(locale, "js_history_delete_error_unknown") %>
+<%= I18n.translate_js(locale, "js_status_queued") %>
 <%= I18n.translate_js(locale, "js_status_uploading") %>
-<%= I18n.translate_js(locale, "js_btn_cancel_upload") %>
 <%= I18n.translate_js(locale, "js_status_cancelled") %>
-<%= I18n.translate_js(locale, "js_speed") %>
 <%= I18n.translate_js(locale, "js_speed_unit", Headers.user_settings.speed_unit.to_s) %>
 <% end %>
 
@@ -39,7 +43,6 @@
       <a href='/-/login'><%= I18n.translate(locale, "Login") %></a>
       <% end %>
     </nav>
-    <hr>
   <% end %>
   <main class="home">
   <% if CONFIG.views.index.show_title %>

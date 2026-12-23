@@ -12,8 +12,6 @@
 }.to_pretty_json
 %>
 </script>
-<%= I18n.translate_js(locale, "js_history_filename") %>
-<%= I18n.translate_js(locale, "js_history_link") %>
 <%= I18n.translate_js(locale, "js_history_empty") %>
 <%= I18n.translate_js(locale, "js_history_uploaded_at") %>
 <%= I18n.translate_js(locale, "js_history_expires_at") %>
@@ -26,10 +24,12 @@
 <%= I18n.translate_js(locale, "js_history_delete_error_404") %>
 <%= I18n.translate_js(locale, "js_history_delete_from_history") %>
 <%= I18n.translate_js(locale, "js_btn_delete") %>
+<%= I18n.translate_js(locale, "js_btn_copy") %>
+<%= I18n.translate_js(locale, "js_generic_link_copied_to_clipboard") %>
 <% end %>
 
 <main class="container">
-  <a href='/'><%= I18n.translate(locale, "go_back") %></a>
+  <a href='/'>← <%= I18n.translate(locale, "go_back") %></a>
   <hr>
   <h1 class="page-title"><%= title %></h1>
   <div id="file-history" class="file-history"></div>

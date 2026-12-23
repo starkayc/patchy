@@ -56,7 +56,7 @@
   "js_upload_server_error": "Server error",
   "js_upload_unknown_error": "Unknown error",
   "js_history_link": "Link",
-  "js_history_empty": "You history is empty. Maybe upload some files?",
+  "js_history_empty": "Your history is empty. Maybe upload some files?",
   "js_history_uploaded_at": "Uploaded at",
   "js_history_expires_at": "Expires at",
   "js_history_direct_link": "Direct Link",
@@ -75,5 +75,13 @@
   "js_btn_cancel_upload": "Cancel upload",
   "js_status_uploading": "Uploading...",
   "js_status_cancelled": "Upload cancelled",
-  "js_speed": "Upload speed:"
+  "js_speed": "Upload speed:",
+  "js_upload_too_large": "File is too large",
+  "js_upload_network_error": "Upload failed, check your connection",
+  "js_status_queued": "Waiting...",
+  "js_btn_retry": "Retry",
+  "user_settings_saved": "Settings saved",
+  "reportabuse_text": "Email the administrator of this server and include the link of the file you are reporting.",
+  "reportabuse_file": "Reported file",
+  "reportabuse_send": "Send an email"
 }

@@ -3,10 +3,17 @@
 <% end %>
 
 <main class="container">
-  <a href='/'><%= I18n.translate(locale, "go_back") %></a>
+  <a href='/'>← <%= I18n.translate(locale, "go_back") %></a>
   <hr>
   <h1 class="page-title"><%= I18n.translate(locale, "report_abuse") %></h1>
-    <p>
-      <%= I18n.translate(locale, "reportabuse_wip") %>
-    </p>
+  <% if CONFIG.abuse_email.empty? %>
+    <p><%= I18n.translate(locale, "reportabuse_wip") %></p>
+  <% else %>
+    <p><%= I18n.translate(locale, "reportabuse_text") %></p>
+    <% if file_link %>
+    <p><%= I18n.translate(locale, "reportabuse_file") %>: <a href="<%= HTML.escape(file_link) %>"><%= HTML.escape(file_link) %></a></p>
+    <% end %>
+    <p><a class="config-download-btn" href="<%= HTML.escape(mailto) %>"><%= I18n.translate(locale, "reportabuse_send") %></a></p>
+    <p><%= I18n.translate(locale, "abuse_email") %>: <%= HTML.escape(CONFIG.abuse_email) %></p>
+  <% end %>
 </main>

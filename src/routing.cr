@@ -103,6 +103,8 @@ module Routing
     end
   end
 
+  error(404) { |env| Routes::Views.not_found(env) }
+
   before_post "/upload" { |env| before_upload(env) }
   before_post "/-/upload" { |env| before_upload(env) }
 

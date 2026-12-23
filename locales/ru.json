@@ -75,5 +75,13 @@
   "js_btn_cancel_upload": "Отменить загрузку",
   "js_status_uploading": "Загрузка...",
   "js_status_cancelled": "Загрузка отменена",
-  "js_speed": "Скорость загрузки:"
+  "js_speed": "Скорость загрузки:",
+  "js_upload_too_large": "Файл слишком большой",
+  "js_upload_network_error": "Не удалось загрузить, проверьте подключение",
+  "js_status_queued": "Ожидание...",
+  "js_btn_retry": "Повторить",
+  "user_settings_saved": "Настройки сохранены",
+  "reportabuse_text": "Напишите администратору этого сервера и укажите ссылку на файл, на который вы жалуетесь.",
+  "reportabuse_file": "Файл",
+  "reportabuse_send": "Отправить письмо"
 }

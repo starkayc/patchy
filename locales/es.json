@@ -75,5 +75,13 @@
   "js_btn_cancel_upload": "Cancelar subida",
   "js_status_uploading": "Subiendo...",
   "js_status_cancelled": "Subida cancelada",
-  "js_speed": "Velocidad de subida:"
+  "js_speed": "Velocidad de subida:",
+  "js_upload_too_large": "El archivo es demasiado grande",
+  "js_upload_network_error": "La subida falló, revisa tu conexión",
+  "js_status_queued": "En espera...",
+  "js_btn_retry": "Reintentar",
+  "user_settings_saved": "Ajustes guardados",
+  "reportabuse_text": "Escribe un correo al administrador de este servidor e incluye el enlace del archivo que quieres reportar.",
+  "reportabuse_file": "Archivo reportado",
+  "reportabuse_send": "Enviar un correo"
 }

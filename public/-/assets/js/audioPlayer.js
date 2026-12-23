@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
       src.connect(analyser);
       analyser.connect(audioCtx.destination);
       resumeAudioContext();
-    } catch(e) {}
+    } catch(_e) {}
   }
 
   // Read the accent from a resolved `color` value: the custom property itself
@@ -181,8 +181,8 @@ document.addEventListener('DOMContentLoaded', () => {
   setPlayState(false);
 
   function fmt(s) {
-    if (!isFinite(s)) return '0:00';
-    return Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0');
+    if (!Number.isFinite(s)) return '0:00';
+    return `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
   }
 
   function extractColor(img) {
@@ -203,7 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
       return bS > 0.15 ? `hsl(${bH*60},${Math.min(bS*100+15,85)}%,60%)` : null;
-    } catch(e) { return null; }
+    } catch(_e) { return null; }
   }
 
   function applyArt(url) {
@@ -225,7 +225,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (embeddedArt) applyArt(embeddedArt);
 
   function updateDuration() {
-    if (isFinite(audio.duration) && audio.duration > 0) dur.textContent = '-' + fmt(audio.duration);
+    if (Number.isFinite(audio.duration) && audio.duration > 0) dur.textContent = `-${fmt(audio.duration)}`;
     elapsed.textContent = fmt(audio.currentTime);
     updateProgressAria();
   }
@@ -237,14 +237,15 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateProgressAria() {
     const pct = audio.duration ? Math.round((audio.currentTime / audio.duration) * 100) : 0;
     progress.setAttribute('aria-valuenow', String(pct));
+    progress.setAttribute('aria-valuetext', `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`);
   }
 
   audio.addEventListener('timeupdate', () => {
     elapsed.textContent = fmt(audio.currentTime);
-    dur.textContent = audio.duration ? '-' + fmt(audio.duration - audio.currentTime) : '--:--';
+    dur.textContent = audio.duration ? `-${fmt(audio.duration - audio.currentTime)}` : '--:--';
     const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
-    fill.style.width = pct + '%';
-    thumb.style.left = pct + '%';
+    fill.style.width = `${pct}%`;
+    thumb.style.left = `${pct}%`;
     updateProgressAria();
     if (prefersReducedMotion) drawWaveform(!audio.paused);
   });
@@ -294,8 +295,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updateVolumeUi(value) {
     const pct = Math.max(0, Math.min(100, value * 100));
-    volFill.style.width = pct + '%';
-    if (volThumb) volThumb.style.left = pct + '%';
+    volFill.style.width = `${pct}%`;
+    if (volThumb) volThumb.style.left = `${pct}%`;
   }
   volSlider.addEventListener('input', () => {
     audio.volume = volSlider.value;

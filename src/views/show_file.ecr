@@ -51,8 +51,10 @@
     <% if !Routes::Retrieve::INLINE_BLOCKED_EXTENSIONS.includes?(fileinfo.extension.downcase) %>
     <a href='/-/file/<%= filename_ %><%= extension_ %>'><%= I18n.translate(locale, "view_file") %></a>
     <% end %>
+    <% if !CONFIG.abuse_email.empty? %>
     <span class="end-of-flex"></span>
     <a href='/-/reportabuse?file=<%= filename_ %>'><%= I18n.translate(locale, "report_abuse") %></a>
+    <% end %>
   </nav>
   <% if fileinfo.extension == ".mkv" %>
     <div class="infobox">
@@ -71,7 +73,6 @@
         <span><%= I18n.translate(locale, "info_avi_may_not_play") %></span>
     </div>
   <% end %>
-  <hr>
   <div class="media-frame">
   <main class="media">
     <% if filetype == Filetype::Image %>
